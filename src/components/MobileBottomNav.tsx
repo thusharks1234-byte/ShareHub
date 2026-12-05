@@ -9,7 +9,7 @@ export function MobileBottomNav() {
   const isExplore = location.pathname === '/' && location.hash === '#listings'
   const authPage = ['/login', '/register', '/forgot-password', '/reset-password', '/auth/callback'].includes(location.pathname)
 
-  if (authPage) return null
+  if (authPage || !user) return null
 
   return (
     <nav aria-label="Mobile bottom navigation" className="mobile-bottom-nav md:hidden">

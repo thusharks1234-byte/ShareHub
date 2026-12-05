@@ -17,9 +17,10 @@ import {
   X,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import { CategoryCard } from '../components/CategoryCard'
+import { GuestMarketplaceLanding } from '../components/GuestMarketplaceLanding'
 import { ProductCard } from '../components/ProductCard'
 import { SearchBar } from '../components/SearchBar'
 import { SiteFooter } from '../components/SiteFooter'
@@ -57,6 +58,27 @@ const steps = [
 ]
 
 export function HomePage() {
+  const { loading, user } = useAuth()
+  const { hash, pathname } = useLocation()
+
+  useEffect(() => {
+    if (pathname !== '/' || !hash) return
+    const targetId = decodeURIComponent(hash.slice(1))
+    const timer = window.setTimeout(() => {
+      document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [hash, loading, pathname, user])
+
+  if (loading) {
+    return <div className="route-loading"><StateMessage kind="loading" message="Checking your ShareHub session." title="Preparing the marketplace" /></div>
+  }
+  if (!user) return <GuestMarketplaceLanding />
+
+  return <AuthenticatedMarketplaceHomePage />
+}
+
+function AuthenticatedMarketplaceHomePage() {
   const [categories, setCategories] = useState<CategoryRecord[]>([])
   const [categoryResponse, setCategoryResponse] = useState<{
     requestKey: number

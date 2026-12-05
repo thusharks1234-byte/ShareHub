@@ -94,7 +94,7 @@ export function ListingImageUploader({ error, onChange, photos }: ListingImageUp
       {photos.length ? (
         <div className="listing-photo-grid" aria-label="Selected listing photos">
           {photos.map((photo, index) => {
-            const src = photo.kind === 'new' ? photo.previewUrl : photo.image.publicUrl
+            const src = photo.kind === 'new' ? photo.previewUrl : photo.image.signedUrl
             return (
               <article className="listing-photo" key={photo.key}>
                 <img alt={photo.kind === 'new' ? photo.file.name : `Listing photo ${index + 1}`} src={src} />

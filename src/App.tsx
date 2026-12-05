@@ -17,6 +17,7 @@ const PublicProfilePage = lazy(() => import('./pages/PublicProfilePage').then((m
 const ConversationPage = lazy(() => import('./pages/ConversationPage').then((module) => ({ default: module.ConversationPage })))
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((module) => ({ default: module.NotFoundPage })))
 const AuthCallbackPage = lazy(() => import('./pages/auth/AuthCallbackPage').then((module) => ({ default: module.AuthCallbackPage })))
+const AboutPage = lazy(() => import('./pages/AboutPage').then((module) => ({ default: module.AboutPage })))
 const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage').then((module) => ({ default: module.ForgotPasswordPage })))
 const LoginPage = lazy(() => import('./pages/auth/LoginPage').then((module) => ({ default: module.LoginPage })))
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage').then((module) => ({ default: module.RegisterPage })))
@@ -35,9 +36,10 @@ function App() {
             <Route element={<ForgotPasswordPage />} path="/forgot-password" />
             <Route element={<ResetPasswordPage />} path="/reset-password" />
             <Route element={<AuthCallbackPage />} path="/auth/callback" />
-            <Route element={<ListingDetailsPage />} path="/listings/:listingId" />
-            <Route element={<PublicProfilePage />} path="/profiles/:profileId" />
+            <Route element={<AboutPage />} path="/about" />
             <Route element={<ProtectedRoute />}>
+              <Route element={<ListingDetailsPage />} path="/listings/:listingId" />
+              <Route element={<PublicProfilePage />} path="/profiles/:profileId" />
               <Route element={<DashboardPage />} path="/dashboard" />
               <Route element={<ProfilePage />} path="/profile" />
               <Route element={<InboxPage />} path="/inbox" />

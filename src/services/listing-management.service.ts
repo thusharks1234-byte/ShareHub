@@ -1,6 +1,7 @@
 import { getSupabaseClient } from '../lib/supabase/client'
 import type { Tables, TablesInsert, TablesUpdate } from '../types/database.types'
 import type { CategoryRecord } from './categories.service'
+import { getListingImageUrls } from './storage.service'
 import type { ListingImageView, ListingView } from './listings.service'
 
 const bucketName = 'listing-images'
@@ -40,10 +41,6 @@ async function getAuthenticatedUser() {
   return data.user
 }
 
-function publicImage(path: string): string {
-  return getSupabaseClient().storage.from(bucketName).getPublicUrl(path).data.publicUrl
-}
-
 async function fetchListingImages(listingIds: string[]): Promise<ListingImageView[]> {
   if (!listingIds.length) return []
   const { data, error } = await getSupabaseClient()
@@ -52,7 +49,12 @@ async function fetchListingImages(listingIds: string[]): Promise<ListingImageVie
     .in('listing_id', listingIds)
     .order('display_order', { ascending: true })
   if (error) throw error
-  return data.map((image) => ({ ...image, publicUrl: publicImage(image.storage_path) }))
+  const imageUrls = await getListingImageUrls(data.map((image) => image.storage_path))
+  return data.map((image) => {
+    const signedUrl = imageUrls.get(image.storage_path)
+    if (!signedUrl) throw new Error('A listing photo could not be secured for display.')
+    return { ...image, signedUrl }
+  })
 }
 
 function assembleListingViews(

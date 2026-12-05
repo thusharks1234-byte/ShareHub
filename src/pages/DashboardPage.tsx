@@ -109,6 +109,6 @@ export function DashboardPage() {
 
 function DashboardListingRow({ listing, dateLabel }: { listing: ListingView; dateLabel: 'Created' | 'Updated' }) {
   const timestamp = dateLabel === 'Created' ? listing.created_at : listing.updated_at
-  const cover = listing.images[0]?.publicUrl
+  const cover = listing.images[0]?.signedUrl
   return <article className="dashboard-listing-row"><Link aria-label={`View ${listing.title}`} className="dashboard-listing-row__image" to={listing.status === 'active' ? `/listings/${listing.id}` : '/my-listings'}>{cover ? <img alt="" loading="lazy" src={cover} /> : <Package aria-hidden="true" size={18} />}</Link><div className="dashboard-listing-row__content"><div><Link to={listing.status === 'active' ? `/listings/${listing.id}` : '/my-listings'}>{listing.title}</Link><span className={`listing-status listing-status--${listing.status}`}>{listing.status}</span></div><p>{listing.category?.name ?? 'Category unavailable'} · ₹{listing.rent_per_day}/day</p><small>{dateLabel} {formatDate(timestamp)}</small></div></article>
 }

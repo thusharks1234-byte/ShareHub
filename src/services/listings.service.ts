@@ -1,5 +1,6 @@
 import { getSupabaseClient } from '../lib/supabase/client'
 import type { CategoryRecord } from './categories.service'
+import { getListingImageUrls } from './storage.service'
 import type { Tables } from '../types/database.types'
 
 export type ListingRecord = Tables<'listings'>
@@ -18,7 +19,7 @@ export interface ListingFilters {
 }
 
 export interface ListingImageView extends ListingImageRecord {
-  publicUrl: string
+  signedUrl: string
 }
 
 export interface ListingView extends ListingRecord {
@@ -77,11 +78,13 @@ export async function getActiveListings(
     .order('display_order', { ascending: true })
   if (imageError) throw imageError
 
+  const imageUrls = await getListingImageUrls((imageRows ?? []).map((image) => image.storage_path))
   const imagesByListing = new Map<string, ListingImageView[]>()
   for (const image of imageRows ?? []) {
-    const { data } = client.storage.from('listing-images').getPublicUrl(image.storage_path)
     const items = imagesByListing.get(image.listing_id) ?? []
-    items.push({ ...image, publicUrl: data.publicUrl })
+    const imageUrl = imageUrls.get(image.storage_path)
+    if (!imageUrl) throw new Error('A listing photo could not be secured for display.')
+    items.push({ ...image, signedUrl: imageUrl })
     imagesByListing.set(image.listing_id, items)
   }
 

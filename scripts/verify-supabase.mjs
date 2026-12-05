@@ -29,8 +29,12 @@ if (categories.error || listings.error || images.error) {
   console.error(`Supabase Data API verification failed (categories: ${categories.error?.code ?? 'ok'}, listings: ${listings.error?.code ?? 'ok'}, images: ${images.error?.code ?? 'ok'}).`)
   process.exit(1)
 }
+if ((listings.count ?? 0) !== 0 || (images.count ?? 0) !== 0) {
+  console.error('Supabase access verification failed: anonymous users can still read marketplace listing data.')
+  process.exit(1)
+}
 
 console.log(`Supabase project ${urlRef}: connected through the public client key.`)
 console.log(`Categories visible to anon: ${categories.count ?? 0}.`)
-console.log(`Active listings visible to anon: ${listings.count ?? 0}.`)
-console.log(`Public listing image metadata query: ok (${images.count ?? 0} visible rows).`)
+console.log(`Active listings visible to anon: ${listings.count ?? 0} (expected: 0).`)
+console.log(`Listing image metadata visible to anon: ${images.count ?? 0} (expected: 0).`)

@@ -66,13 +66,13 @@ export function ListingDetailsPage() {
           <div className="listing-detail__layout">
             <section aria-label="Product photographs" className="listing-gallery">
               <div className="listing-gallery__main">
-                {image ? <img alt={listing.title} src={image.publicUrl} /> : <span><ImageOff aria-hidden="true" size={30} />No photo available</span>}
+                {image ? <img alt={listing.title} src={image.signedUrl} /> : <span><ImageOff aria-hidden="true" size={30} />No photo available</span>}
               </div>
               {listing.images.length > 1 ? (
                 <div className="listing-gallery__thumbs">
                   {listing.images.map((photo, index) => (
                     <button aria-label={'Show photo ' + (index + 1)} aria-pressed={activeImage === index} className={activeImage === index ? 'listing-gallery__thumb listing-gallery__thumb--active' : 'listing-gallery__thumb'} key={photo.id} onClick={() => setActiveImage(index)} type="button">
-                      <img alt="" src={photo.publicUrl} />
+                      <img alt="" src={photo.signedUrl} />
                     </button>
                   ))}
                 </div>

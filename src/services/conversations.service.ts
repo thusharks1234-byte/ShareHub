@@ -1,5 +1,6 @@
 import { getSupabaseClient } from '../lib/supabase/client'
 import type { Tables } from '../types/database.types'
+import { getListingImageUrls } from './storage.service'
 
 export type ConversationRecord = Tables<'conversations'>
 export type ConversationMessagePreview = Pick<Tables<'messages'>, 'id' | 'sender_id' | 'body' | 'created_at' | 'read_at'>
@@ -34,10 +35,12 @@ async function enrichConversations(rows: ConversationRecord[], userId: string): 
   if (participantResult.error) throw participantResult.error
   if (imageResult.error) throw imageResult.error
 
+  const imageUrls = await getListingImageUrls(imageResult.data.map((image) => image.storage_path))
   const imageByListing = new Map<string, string>()
   for (const image of imageResult.data) {
     if (!imageByListing.has(image.listing_id)) {
-      imageByListing.set(image.listing_id, client.storage.from('listing-images').getPublicUrl(image.storage_path).data.publicUrl)
+      const imageUrl = imageUrls.get(image.storage_path)
+      if (imageUrl) imageByListing.set(image.listing_id, imageUrl)
     }
   }
   const listingById = new Map(listingResult.data.map((listing) => [listing.id, listing]))

@@ -11,7 +11,7 @@ const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
 
 export function ProductCard({ listing }: ProductCardProps) {
   const [imageFailed, setImageFailed] = useState(false)
-  const imageUrl = listing.images[0]?.publicUrl
+  const imageUrl = listing.images[0]?.signedUrl
 
   return (
     <Link aria-label={'View listing: ' + listing.title} className="product-card group product-card__link" to={'/listings/' + listing.id}>

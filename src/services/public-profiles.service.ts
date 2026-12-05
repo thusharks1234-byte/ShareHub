@@ -2,6 +2,7 @@ import { getSupabaseClient } from '../lib/supabase/client'
 import type { Tables } from '../types/database.types'
 import type { CategoryRecord } from './categories.service'
 import type { ListingImageView, ListingView } from './listings.service'
+import { getListingImageUrls } from './storage.service'
 
 export type PublicProfile = Pick<Tables<'profiles'>, 'id' | 'display_name' | 'avatar_path' | 'bio' | 'city' | 'locality'>
 
@@ -37,12 +38,15 @@ export async function getPublicOwnerProfile(profileId: string): Promise<PublicOw
   if (imagesResult.error) throw imagesResult.error
   if (categoriesResult.error) throw categoriesResult.error
 
+  const imageUrls = await getListingImageUrls(imagesResult.data.map((image) => image.storage_path))
   const imagesByListing = new Map<string, ListingImageView[]>()
   for (const image of imagesResult.data) {
     const current = imagesByListing.get(image.listing_id) ?? []
+    const signedUrl = imageUrls.get(image.storage_path)
+    if (!signedUrl) throw new Error('A listing photo could not be secured for display.')
     current.push({
       ...image,
-      publicUrl: client.storage.from('listing-images').getPublicUrl(image.storage_path).data.publicUrl,
+      signedUrl,
     })
     imagesByListing.set(image.listing_id, current)
   }

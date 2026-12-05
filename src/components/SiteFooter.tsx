@@ -1,7 +1,10 @@
 import { Heart } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth'
 
 export function SiteFooter() {
+  const { user } = useAuth()
+
   return (
     <footer className="site-footer" id="footer">
       <div className="page-container footer-inner">
@@ -23,9 +26,15 @@ export function SiteFooter() {
         <div>
           <h2 className="footer-heading">Discover</h2>
           <div className="footer-links">
-            <a href="#categories">Browse categories</a>
-            <a href="#listings">Browse items</a>
-            <a href="#how-it-works">How it works</a>
+            {user ? (
+              <>
+                <Link to="/#categories">Browse categories</Link>
+                <Link to="/#listings">Browse items</Link>
+              </>
+            ) : (
+              <Link state={{ from: { pathname: '/', hash: '#listings' } }} to="/login">Sign in to explore</Link>
+            )}
+            <Link to="/#how-it-works">How it works</Link>
           </div>
         </div>
         <div>

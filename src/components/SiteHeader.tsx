@@ -50,14 +50,17 @@ export function SiteHeader({ onSearch }: SiteHeaderProps) {
           <span className="sr-only">Share Today • Use Tomorrow • Save Together</span>
         </Link>
 
-        <div className="hidden min-w-0 flex-1 justify-center px-3 lg:flex">
+        {user ? <div className="hidden min-w-0 flex-1 justify-center px-3 lg:flex">
           <SearchBar onSearch={onSearch} />
-        </div>
+        </div> : null}
 
         <nav aria-label="Main navigation" className="hidden items-center gap-5 xl:flex">
-          <a className="site-nav-link" href="#listings">Explore</a>
-          <a className="site-nav-link" href="#categories">Categories</a>
+          {user ? <>
+            <a className="site-nav-link" href="#listings">Explore</a>
+            <a className="site-nav-link" href="#categories">Categories</a>
+          </> : null}
           <a className="site-nav-link" href="#how-it-works">How it works</a>
+          <Link className="site-nav-link" to="/about">Our story</Link>
         </nav>
 
         <div className="hidden shrink-0 items-center gap-2 md:flex">
@@ -97,14 +100,14 @@ export function SiteHeader({ onSearch }: SiteHeaderProps) {
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
-          <button
-            aria-label="Search listings"
-            className="grid size-10 place-items-center rounded-xl text-brand-navy hover:bg-slate-100"
-            onClick={() => document.getElementById('home-search')?.scrollIntoView({ behavior: 'smooth' })}
-            type="button"
-          >
-            <Search aria-hidden="true" size={20} />
-          </button>
+          {user ? <button
+              aria-label="Search listings"
+              className="grid size-10 place-items-center rounded-xl text-brand-navy hover:bg-slate-100"
+              onClick={() => document.getElementById('home-search')?.scrollIntoView({ behavior: 'smooth' })}
+              type="button"
+            >
+              <Search aria-hidden="true" size={20} />
+            </button> : null}
           <button
             aria-expanded={menuOpen}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -119,9 +122,12 @@ export function SiteHeader({ onSearch }: SiteHeaderProps) {
 
       {menuOpen ? (
         <nav aria-label="Mobile navigation menu" className="mobile-menu md:hidden">
-          <a href="#listings" onClick={() => setMenuOpen(false)}>Explore items</a>
-          <a href="#categories" onClick={() => setMenuOpen(false)}>Browse categories</a>
+          {user ? <>
+            <a href="#listings" onClick={() => setMenuOpen(false)}>Explore items</a>
+            <a href="#categories" onClick={() => setMenuOpen(false)}>Browse categories</a>
+          </> : null}
           <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How ShareHub works</a>
+          <Link to="/about" onClick={() => setMenuOpen(false)}>Our story</Link>
           {user ? (
             <>
               <Link to="/inbox" onClick={() => setMenuOpen(false)}><Inbox aria-hidden="true" size={17} /> Inbox</Link>

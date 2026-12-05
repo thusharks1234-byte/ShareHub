@@ -15,6 +15,7 @@ dist-ssr
 .env.*
 !.env.example
 references/
+supabase/.temp/
 playwright-report/
 test-results/
 qa-artifacts/

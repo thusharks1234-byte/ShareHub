@@ -76,7 +76,7 @@ export function MyListingsPage() {
         {loadState === 'ready' && listings.length > 0 ? (
           <div className="owner-listings">
             {listings.map((listing) => {
-              const cover = listing.images[0]?.publicUrl
+              const cover = listing.images[0]?.signedUrl
               return (
                 <article className="owner-listing-card" key={listing.id}>
                   <Link aria-label={'View ' + listing.title} className="owner-listing-card__media" to={'/listings/' + listing.id}>
