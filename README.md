@@ -154,6 +154,10 @@ More detail about image constraints, ownership policies, and upload behaviour is
 
 To prepare a Vercel project, import this GitHub repository, use `npm run build` as the build command and `dist` as the output directory, and add `VITE_SUPABASE_URL` plus `VITE_SUPABASE_PUBLISHABLE_KEY` in the Vercel project environment. Add the deployed site's `/auth/callback` and `/reset-password` URLs to the Supabase Auth redirect allowlist. Do not deploy with a service-role or secret key in frontend environment variables.
 
+## Install ShareHub as an app
+
+The site includes a web app manifest configured with standalone display mode and square app icons made from the original ShareHub logo. On Android, open the deployed site directly in Chrome, choose **Install app** or **Add to Home screen** from the browser menu, then launch ShareHub from the new home screen icon. Standalone mode hides Chrome's address and tab bars after installation; opening the link in a regular tab or another app's in-app browser will still show that browser's controls.
+
 ## Quality checks
 
 ```sh
