@@ -859,3 +859,68 @@ button:disabled { cursor:not-allowed; }
   .about-home-link { gap:5px; padding-inline:8px; }
   .about-home-link svg { width:14px; }
 }
+
+/* Mobile typography polish: keep Manrope, improve legibility and tap comfort. */
+@media (max-width: 767px) {
+  html { -webkit-text-size-adjust:100%; }
+  .section-title { font-size:clamp(24px,6.6vw,28px); line-height:1.18; letter-spacing:-.035em; text-wrap:balance; }
+  .section-subtitle { font-size:13px; line-height:1.65; }
+  .eyebrow { font-size:10px; }
+
+  .guest-hero { gap:22px; padding:23px 18px 18px; }
+  .guest-hero__eyebrow { gap:7px; font-size:10px; line-height:1.4; }
+  .guest-hero__copy h1 { font-size:clamp(39px,10.4vw,48px); line-height:1.04; letter-spacing:-.045em; text-wrap:balance; }
+  .guest-hero__lead { font-size:15px; line-height:1.68; }
+  .guest-hero__assurance { align-items:flex-start; font-size:11px; line-height:1.5; }
+  .guest-hero__assurance svg { flex:none; margin-top:1px; }
+  .guest-hero__primary { min-height:48px; font-size:13px; }
+  .guest-hero__secondary { font-size:13px; }
+  .guest-benefits strong { font-size:14px; }
+  .guest-benefits p { font-size:12px; line-height:1.55; }
+  .guest-how__heading .section-title { font-size:clamp(25px,7vw,30px); }
+  .guest-how__card h3 { font-size:15px; }
+  .guest-how__card p { font-size:12px; line-height:1.6; }
+  .guest-how__cta h2 { font-size:23px; line-height:1.2; }
+
+  .product-card__content { padding:11px 10px 13px; }
+  .product-card__title { min-height:40px; font-size:13px; line-height:1.4; letter-spacing:-.015em; }
+  .product-card__location { font-size:10px; line-height:1.4; }
+  .product-card__pricing>p { font-size:10px; }
+  .product-card__pricing>p strong { font-size:17px; }
+  .product-card__deposit { padding:6px 8px; }
+  .product-card__deposit small { font-size:9px; }
+  .product-card__deposit strong { font-size:11px; }
+  .category-card { font-size:12px; }
+  .sort-control { font-size:12px; }
+  .sort-control select,.mobile-explore-toolbar .mobile-sort-control select { min-height:42px; font-size:13px; }
+
+  .search-bar--compact .search-bar__field input { min-height:42px; font-size:16px; }
+  .search-bar--compact .search-bar__submit { min-height:44px; font-size:13px; }
+  .mobile-bottom-nav .mobile-bottom-nav__item { min-height:52px; gap:4px; font-size:10px; font-weight:750; }
+  .mobile-bottom-nav .mobile-bottom-nav__item svg { width:20px; height:20px; }
+  .site-footer .footer-links,.site-footer .footer-tagline { font-size:12px; line-height:1.6; }
+  .site-footer .footer-heading { font-size:13px; }
+  .site-footer .footer-bottom { font-size:11px; }
+
+  .auth-field { font-size:13px; }
+  .auth-field input,.auth-field textarea,.listing-input,.input-control { min-height:48px; font-size:16px; }
+  .auth-check,.auth-inline-link { font-size:12px; }
+  .listing-field__label { font-size:12px; }
+  .listing-field__note,.listing-field__note-row,.listing-field-error { font-size:11px; }
+  .conversation-message p { font-size:14px; line-height:1.55; }
+  .conversation-message time { font-size:10px; }
+  .conversation-compose textarea { min-height:48px; font-size:16px; }
+  .account-card__heading p,.account-card--note p { font-size:13px; }
+  .profile-form__identity strong { font-size:13px; }
+}
+
+@media (max-width: 390px) {
+  .guest-hero { padding-inline:15px; }
+  .guest-hero__eyebrow { font-size:9px; }
+  .guest-hero__copy h1 { font-size:clamp(37px,10.2vw,40px); }
+  .product-grid,.product-grid--recent { gap:9px; }
+  .product-card__content { padding-inline:9px; }
+  .product-card__title { font-size:12.5px; }
+  .product-card__deposit { align-self:flex-start; }
+  .mobile-bottom-nav .mobile-bottom-nav__item { font-size:9.5px; }
+}
