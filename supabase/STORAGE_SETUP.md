@@ -1,18 +1,16 @@
 # ShareHub listing image bucket
 
-Milestone 4 read-only inspection confirmed that the configured ShareHub project does not currently contain a `listing-images` bucket. No supported Storage bucket management operation is available through the connected Supabase tools, so this remains the only manual Storage setup step before photo uploads can succeed.
+The ShareHub application expects a private Supabase Storage bucket named `listing-images`. Keep **Public bucket** turned off. Private bucket downloads are authorized by Storage RLS; the client requests a time-limited signed URL (one hour) for authenticated marketplace and owner pages.
 
-The connected Supabase integration in this workspace has no Storage bucket management operation. The core migration creates the `storage.objects` ownership policies but intentionally does not write to Supabase's internal `storage.buckets` table.
-
-In the ShareHub Supabase project, use **Storage → New bucket** (or an authorized Storage Management API) to create:
+Configure the bucket in Supabase **Storage → Buckets → listing-images → Edit bucket**:
 
 - Bucket ID: `listing-images`
-- Public bucket: enabled, for public listing photographs
+- Public bucket: off (private)
 - Maximum file size: 5 MB (`5242880` bytes)
 - Allowed MIME types: `image/jpeg`, `image/png`, `image/webp`
 
-Public buckets expose file downloads to anyone with the URL. Upload only photographs intended for public listing pages. Storage RLS still restricts upload, replacement, and deletion to the authenticated owner of the associated listing.
+The core and authenticated-marketplace migrations define policies on `storage.objects`. Authenticated users may read photos for active listings and their own listings. Upload, replacement, and deletion are restricted to the owner of the associated listing. Do not modify Supabase's internal Storage tables with arbitrary SQL and do not add service-role keys to Vite environment variables.
 
-Use paths in this form: `user-id/listing-id/unique-image-name.webp`. The database migration limits each listing to five image metadata rows through unique display slots `0`–`4`. The Storage insert policy also requires a matching metadata row, so the client must reserve a slot in `listing_images` before uploading; if upload fails, remove the reserved row. For replacement, upload to a new unique path, update the metadata row, then delete the old object.
+Use paths in this form: `user-id/listing-id/unique-image-name.webp`. The database limits each listing to five image metadata rows through unique display slots `0`–`4`. The Storage insert policy also requires a matching metadata row, so the client reserves a slot in `listing_images` before uploading and removes that row if the upload fails. For replacement, upload to a new unique path, update the metadata row, then delete the old object.
 
-After bucket creation, confirm its public setting, size limit, and MIME allowlist in the Storage dashboard. Do not add service-role keys to Vite environment variables.
+After configuring the bucket, confirm that public access is off and verify the file size and MIME type restrictions in the Supabase dashboard. The frontend uses `createSignedUrl` rather than `getPublicUrl` for listing photos.
