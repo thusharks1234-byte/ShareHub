@@ -156,7 +156,7 @@ To prepare a Vercel project, import this GitHub repository, use `npm run build` 
 
 ## Install ShareHub as an app
 
-The site includes a web app manifest configured with standalone display mode and square app icons made from the original ShareHub logo. On Android, open the deployed site directly in Chrome, choose **Install app** or **Add to Home screen** from the browser menu, then launch ShareHub from the new home screen icon. Standalone mode hides Chrome's address and tab bars after installation; opening the link in a regular tab or another app's in-app browser will still show that browser's controls.
+The site includes a web app manifest configured with fullscreen display mode and square app icons made from the original ShareHub logo. On Android, open the deployed site directly in Chrome, choose **Install app** or **Add to Home screen** from the browser menu, then launch ShareHub from the new home screen icon. Fullscreen mode hides the browser chrome in the installed app; opening the link in a regular tab or another app's in-app browser will still show that browser's controls.
 
 ## Quality checks
 
