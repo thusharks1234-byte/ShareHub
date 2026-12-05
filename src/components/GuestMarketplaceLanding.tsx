@@ -43,7 +43,7 @@ export function GuestMarketplaceLanding() {
 
           <figure className="guest-hero__visual">
             <img
-              alt="Friends connecting around a phone at a local café"
+              alt="Friends enjoying time together in a neighbourhood community"
               fetchPriority="high"
               height="1200"
               src="/assets/sharehub-welcome.jpg"
@@ -51,7 +51,7 @@ export function GuestMarketplaceLanding() {
             />
             <figcaption>
               <span className="guest-hero__image-label"><MapPin aria-hidden="true" size={15} /> A more connected neighbourhood</span>
-              <a href="https://unsplash.com/photos/friends-share-and-enjoy-a-smartphone-together-paOdk3T1-gI" rel="noreferrer" target="_blank">Photo by Vitaly Gariev</a>
+              <a href="https://unsplash.com/license" rel="noreferrer" target="_blank">Photo via Unsplash</a>
             </figcaption>
           </figure>
         </section>

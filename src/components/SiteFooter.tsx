@@ -35,6 +35,7 @@ export function SiteFooter() {
               <Link state={{ from: { pathname: '/', hash: '#listings' } }} to="/login">Sign in to explore</Link>
             )}
             <Link to="/#how-it-works">How it works</Link>
+            <Link to="/admin/login">Administrator sign in</Link>
           </div>
         </div>
         <div>

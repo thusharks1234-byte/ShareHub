@@ -57,7 +57,7 @@ The eight reference categories are Electronics & Gadgets; Tools & Equipment; Boo
 
 - `public/assets/sharehub-logo.png` is the original ShareHub logo supplied for this project.
 - `public/assets/thushar-ks.jpg` is the founder portrait supplied for the About page.
-- The community photograph at `public/assets/sharehub-welcome.jpg` is by [Vitaly Gariev on Unsplash](https://unsplash.com/photos/friends-share-and-enjoy-a-smartphone-together-paOdk3T1-gI).
+- The community photograph at `public/assets/sharehub-welcome.jpg` is sourced from Unsplash and is used under the [Unsplash License](https://unsplash.com/license).
 - The screenshots in `docs/images/` are captures of the current local website at desktop and mobile viewport sizes.
 
 ## Phase 1 scope
@@ -130,6 +130,13 @@ More detail about image constraints, ownership policies, and upload behaviour is
 
 ## Routes
 
+### Administrator console
+
+- Open `/admin/login` and authenticate through Supabase Auth. ShareHub never stores the administrator password separately.
+- The private admin allowlist and row-level policies are defined in `supabase/migrations/20261205150000_sharehub_admin_console.sql`.
+- Apply the migration to the configured Supabase project before using the console. It grants the configured Auth identity listing visibility and status controls, plus category management.
+- Admin access does not expose member passwords or private conversations.
+
 | Route | Access |
 |---|---|
 | `/` | Public welcome page; authenticated users see the marketplace |
@@ -137,6 +144,7 @@ More detail about image constraints, ownership policies, and upload behaviour is
 | `/login`, `/register` | Authentication |
 | `/forgot-password`, `/reset-password` | Password recovery |
 | `/auth/callback` | Email verification callback |
+| `/admin/login`, `/admin` | Supabase-authenticated administrator console (requires the admin migration) |
 | `/listings/:listingId`, `/profiles/:profileId` | Signed-in marketplace pages |
 | `/dashboard`, `/profile`, `/my-listings` | Signed-in account pages |
 | `/inbox`, `/inbox/:conversationId` | Signed-in messaging |

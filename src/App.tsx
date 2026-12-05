@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthProvider'
 import { ProtectedRoute } from './auth/ProtectedRoute'
+import { AdminRoute } from './auth/AdminRoute'
 import { MobileBottomNav } from './components/MobileBottomNav'
 import { StateMessage } from './components/ui/StateMessage'
 import { ToastProvider } from './components/ui/ToastProvider'
@@ -22,6 +23,8 @@ const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage').
 const LoginPage = lazy(() => import('./pages/auth/LoginPage').then((module) => ({ default: module.LoginPage })))
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage').then((module) => ({ default: module.RegisterPage })))
 const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage').then((module) => ({ default: module.ResetPasswordPage })))
+const AdminLoginPage = lazy(() => import('./pages/AdminLoginPage').then((module) => ({ default: module.AdminLoginPage })))
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage').then((module) => ({ default: module.AdminDashboardPage })))
 
 function App() {
   return (
@@ -37,6 +40,10 @@ function App() {
             <Route element={<ResetPasswordPage />} path="/reset-password" />
             <Route element={<AuthCallbackPage />} path="/auth/callback" />
             <Route element={<AboutPage />} path="/about" />
+            <Route element={<AdminLoginPage />} path="/admin/login" />
+            <Route element={<AdminRoute />}>
+              <Route element={<AdminDashboardPage />} path="/admin" />
+            </Route>
             <Route element={<ProtectedRoute />}>
               <Route element={<ListingDetailsPage />} path="/listings/:listingId" />
               <Route element={<PublicProfilePage />} path="/profiles/:profileId" />
