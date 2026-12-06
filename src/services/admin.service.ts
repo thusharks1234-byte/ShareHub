@@ -54,7 +54,9 @@ export async function setAdminListingStatus(listingId: string, status: 'active' 
       .select('id', { count: 'exact', head: true })
       .eq('listing_id', listingId)
     if (imageError) throw imageError
-    if (!count) throw new Error('This listing has no image records and cannot be reactivated.')
+    if (!count) {
+      throw new Error('No image records are visible for this listing. Apply the latest admin image access migration; if it still has no photos afterward, ask the owner to add one before reactivation.')
+    }
   }
   const { error } = await client.from('listings').update({ status }).eq('id', listingId)
   if (error) throw error
