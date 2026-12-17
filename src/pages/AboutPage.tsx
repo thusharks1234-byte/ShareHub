@@ -1,10 +1,19 @@
 import { ArrowLeft, ArrowUpRight, GraduationCap, MapPin, Recycle } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth'
 import { SiteFooter } from '../components/SiteFooter'
+import { StateMessage } from '../components/ui/StateMessage'
 
 const sharedLocation = 'https://share.google/yIWUP9ETf5rzoKFkr'
 
 export function AboutPage() {
+  const { loading, user } = useAuth()
+
+  if (loading) {
+    return <main className="route-loading"><StateMessage kind="loading" message="Checking your ShareHub session." title="Opening our story" /></main>
+  }
+  if (user) return <Navigate replace to="/" />
+
   return (
     <div className="about-page">
       <header className="about-header">

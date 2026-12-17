@@ -60,7 +60,7 @@ export function SiteHeader({ onSearch }: SiteHeaderProps) {
             <a className="site-nav-link" href="#categories">Categories</a>
           </> : null}
           <a className="site-nav-link" href="#how-it-works">How it works</a>
-          <Link className="site-nav-link" to="/about">Our story</Link>
+          {!user ? <Link className="site-nav-link" to="/about">Our story</Link> : null}
         </nav>
 
         <div className="hidden shrink-0 items-center gap-2 md:flex">
@@ -127,7 +127,7 @@ export function SiteHeader({ onSearch }: SiteHeaderProps) {
             <a href="#categories" onClick={() => setMenuOpen(false)}>Browse categories</a>
           </> : null}
           <a href="#how-it-works" onClick={() => setMenuOpen(false)}>How ShareHub works</a>
-          <Link to="/about" onClick={() => setMenuOpen(false)}>Our story</Link>
+          {!user ? <Link to="/about" onClick={() => setMenuOpen(false)}>Our story</Link> : null}
           {user ? (
             <>
               <Link to="/inbox" onClick={() => setMenuOpen(false)}><Inbox aria-hidden="true" size={17} /> Inbox</Link>
