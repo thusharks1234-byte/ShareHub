@@ -1,7 +1,9 @@
 import { ArrowRightFromLine, ChevronDown, Inbox, LayoutDashboard, Package, UserRound } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { ProfileAvatar } from './ProfileAvatar'
+import { getCurrentProfile } from '../services/profiles.service'
 import { useToast } from './ui/ToastContext'
 
 export function AccountHeader() {
@@ -10,9 +12,20 @@ export function AccountHeader() {
   const location = useLocation()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [avatar, setAvatar] = useState<{ userId: string; path: string | null } | null>(null)
+  const userId = user?.id
+  const avatarPath = avatar && avatar.userId === userId ? avatar.path : null
   const displayName = typeof user?.user_metadata?.display_name === 'string' && user.user_metadata.display_name.trim()
     ? user.user_metadata.display_name.trim()
     : user?.email?.split('@')[0] || 'Your account'
+
+  useEffect(() => {
+    let active = true
+    if (userId) getCurrentProfile().then((profile) => {
+      if (active) setAvatar({ userId, path: profile?.avatar_path ?? null })
+    }).catch(() => { if (active) setAvatar({ userId, path: null }) })
+    return () => { active = false }
+  }, [userId])
 
   async function handleSignOut() {
     setMenuOpen(false)
@@ -37,7 +50,7 @@ export function AccountHeader() {
             return <Link aria-current={active ? 'page' : undefined} className={active ? 'is-active' : undefined} key={to} to={to}><Icon aria-hidden="true" size={16} /><span>{label}</span></Link>
           }) : <><Link to="/login">Log in</Link><Link className="button" to="/register">Create account</Link></>}
         </nav>
-        {user ? <div className="account-menu"><button aria-expanded={menuOpen} aria-haspopup="menu" className="account-menu__trigger" onClick={() => setMenuOpen((value) => !value)} type="button"><span className="account-menu__avatar" aria-hidden="true">{displayName.slice(0, 1).toUpperCase()}</span><span className="account-menu__name">{displayName}</span><ChevronDown aria-hidden="true" size={15} /></button>
+        {user ? <div className="account-menu"><button aria-expanded={menuOpen} aria-haspopup="menu" className="account-menu__trigger" onClick={() => setMenuOpen((value) => !value)} type="button"><ProfileAvatar avatarPath={avatarPath} className="account-menu__avatar" name={displayName} size="small" /><span className="account-menu__name">{displayName}</span><ChevronDown aria-hidden="true" size={15} /></button>
           {menuOpen ? <div className="account-menu__popover" role="menu"><div className="account-menu__email">{user.email}</div><Link onClick={() => setMenuOpen(false)} role="menuitem" to="/profile"><UserRound aria-hidden="true" size={16} /> Profile settings</Link><button onClick={handleSignOut} role="menuitem" type="button"><ArrowRightFromLine aria-hidden="true" size={16} /> Sign out</button></div> : null}</div> : null}
       </div>
     </header>
