@@ -359,6 +359,11 @@ img { display: block; max-width: 100%; }
 .profile-editor-card__identity>div>span:last-child { display:block; color:#82909e; font-size:10px; }
 .profile-photo-note { display:flex; align-items:flex-start; gap:8px; margin:15px 0 20px; padding:11px 12px; border-radius:11px; background:#f2f8fb; color:#6f8291; font-size:10px; line-height:1.6; }
 .profile-photo-note svg { flex:none; margin-top:1px; color:#1976b9; }
+.profile-photo-note>div { display:grid; gap:6px; }
+.profile-photo-note>div>span,.profile-photo-note small { color:#718295; font-size:11px; line-height:1.5; }
+.profile-photo-upload { display:inline-flex; min-height:36px; align-items:center; padding:0 12px; border:1px solid #dce7ec; border-radius:10px; background:#fff; color:#1976b9; cursor:pointer; font-size:12px; font-weight:750; }
+.profile-photo-upload:hover { background:#f3f8fb; }
+.profile-photo-upload input { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; clip-path:inset(50%); }
 .profile-form { max-width:none; }
 .profile-form>h2 { margin:0; color:#18345b; font-size:15px; font-weight:850; }
 .profile-account-column { display:grid; gap:14px; }

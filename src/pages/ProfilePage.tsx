@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from 'react'
 import { ArrowRight, Camera, Save } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
@@ -8,7 +8,7 @@ import { ProductCard } from '../components/ProductCard'
 import { Button } from '../components/ui/Button'
 import { StateMessage } from '../components/ui/StateMessage'
 import { getMyListings } from '../services/listing-management.service'
-import { getCurrentProfile, updateCurrentProfile, type ProfileRecord } from '../services/profiles.service'
+import { getCurrentProfile, updateCurrentProfile, uploadCurrentProfileImage, type ProfileRecord } from '../services/profiles.service'
 import type { ListingView } from '../services/listings.service'
 
 type PageData = { error: boolean; listings: ListingView[]; profile: ProfileRecord | null; userId: string }
@@ -22,6 +22,8 @@ export function ProfilePage() {
   const [city, setCity] = useState('')
   const [locality, setLocality] = useState('')
   const [saving, setSaving] = useState(false)
+  const [photoUploading, setPhotoUploading] = useState(false)
+  const [photoMessage, setPhotoMessage] = useState('')
   const [saveError, setSaveError] = useState('')
   const [saved, setSaved] = useState(false)
   const [retry, setRetry] = useState(0)
@@ -66,6 +68,21 @@ export function ProfilePage() {
     } finally { setSaving(false) }
   }
 
+  async function handlePhotoChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0]
+    event.currentTarget.value = ''
+    if (!file) return
+    setPhotoMessage('')
+    setPhotoUploading(true)
+    try {
+      const updatedProfile = await uploadCurrentProfileImage(file)
+      setData((previous) => previous?.userId === userId ? { ...previous, profile: updatedProfile } : previous)
+      setPhotoMessage('Profile photo updated.')
+    } catch (error) {
+      setPhotoMessage(error instanceof Error ? error.message : 'The profile photo could not be uploaded. Try again.')
+    } finally { setPhotoUploading(false) }
+  }
+
   const profile = current?.profile
   const accountCreated = user?.created_at ? new Intl.DateTimeFormat(undefined, { dateStyle: 'long' }).format(new Date(user.created_at)) : 'Not available'
 
@@ -78,7 +95,7 @@ export function ProfilePage() {
           <div className="profile-page__grid">
             <section aria-labelledby="profile-edit-title" className="account-card profile-editor-card">
               <div className="profile-editor-card__identity"><ProfileAvatar avatarPath={profile?.avatar_path} name={profile?.display_name || user?.email} size="large" /><div><p className="eyebrow">Public profile</p><h2>{profile?.display_name || 'ShareHub member'}</h2><span>{[profile?.locality, profile?.city].filter(Boolean).join(', ') || 'Add your location'}</span></div></div>
-              <div className="profile-photo-note"><Camera aria-hidden="true" size={17} /><span>Profile photo uploads are not configured yet. Your initials remain visible until a secure photo bucket is set up.</span></div>
+              <div className="profile-photo-note"><Camera aria-hidden="true" size={17} /><div><label className="profile-photo-upload">{photoUploading ? 'Uploading photo…' : 'Add or change profile photo'}<input accept="image/jpeg,image/png,image/webp" disabled={photoUploading} onChange={handlePhotoChange} type="file" /></label><span>JPG, PNG, or WebP · up to 5 MB. Your photo appears on your public profile.</span>{photoMessage ? <small aria-live="polite">{photoMessage}</small> : null}</div></div>
               <form className="profile-form" onSubmit={handleSubmit}>
                 <h2 id="profile-edit-title">Profile information</h2>
                 <label className="auth-field" htmlFor="profile-name"><span>Display name</span><input id="profile-name" autoComplete="name" maxLength={80} onChange={(event) => setDisplayName(event.currentTarget.value)} required value={displayName} /></label>
