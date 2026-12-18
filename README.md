@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://www.figma.com/design/hgRjamquBBZwtn8LFwgW19/ShareHub-Marketplace-UI">Figma design</a>
+  <a href="https://github.com/thusharks1234-byte">GOAT</a>
   · <a href="https://share.google/yIWUP9ETf5rzoKFkr">Avalahalli area</a>
 </p>
 
