@@ -4,6 +4,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import { isValidEmail, normalizeEmail, passwordStrengthError } from '../../auth/validation'
 import { AuthField } from '../../components/auth/AuthField'
+import { GoogleSignInButton } from '../../components/auth/GoogleSignInButton'
 import { AuthShell } from '../../components/auth/AuthShell'
 import { Button } from '../../components/ui/Button'
 import { getAuthErrorMessage, resendSignupVerification, signUpWithEmail } from '../../services/auth.service'
@@ -163,6 +164,9 @@ export function RegisterPage() {
         <Button className="auth-submit" disabled={submitting} type="submit">
           {submitting ? 'Creating account…' : 'Create account'}
         </Button>
+        <div className="auth-divider"><span>or</span></div>
+        <GoogleSignInButton disabled={submitting || !acceptedTerms} />
+        {!acceptedTerms ? <p className="auth-google-terms-note">Accept the Terms and Conditions above to continue with Google.</p> : null}
         <p className="auth-switch">Already have an account? <Link to="/login">Log in</Link></p>
       </form>
     </AuthShell>

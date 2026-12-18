@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { AuthField } from '../../components/auth/AuthField'
+import { GoogleSignInButton } from '../../components/auth/GoogleSignInButton'
 import { AuthShell } from '../../components/auth/AuthShell'
 import { Button } from '../../components/ui/Button'
 import { useAuth } from '../../auth/useAuth'
@@ -127,6 +128,8 @@ export function LoginPage() {
         <Button className="auth-submit" disabled={submitting} type="submit">
           {submitting ? 'Signing in…' : 'Log in'}
         </Button>
+        <div className="auth-divider"><span>or</span></div>
+        <GoogleSignInButton disabled={submitting} />
         {needsVerification ? (
           <button className="auth-resend" disabled={resending} onClick={resendVerification} type="button">
             {resending ? 'Sending verification link…' : 'Resend verification email'}

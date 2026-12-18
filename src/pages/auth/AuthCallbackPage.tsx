@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CheckCircle2, CircleAlert } from 'lucide-react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import { AuthShell } from '../../components/auth/AuthShell'
 import { getCurrentProfile } from '../../services/profiles.service'
@@ -47,6 +47,10 @@ export function AuthCallbackPage() {
     return <AuthShell description="Confirming your profile was created securely." title="One moment">
       <div className="auth-loading" role="status">Checking your ShareHub profile…</div>
     </AuthShell>
+  }
+
+  if (profileState === 'ready' && user.app_metadata.provider === 'google') {
+    return <Navigate replace to="/dashboard" />
   }
 
   return (

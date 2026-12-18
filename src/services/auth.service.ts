@@ -63,6 +63,14 @@ export async function signInWithEmail(email: string, password: string) {
   return data
 }
 
+export async function signInWithGoogle(): Promise<void> {
+  const { error } = await getSupabaseClient().auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: getCallbackUrl('/auth/callback') },
+  })
+  if (error) throw error
+}
+
 export async function resendSignupVerification(email: string): Promise<void> {
   const { error } = await getSupabaseClient().auth.resend({
     type: 'signup',
