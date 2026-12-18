@@ -25,7 +25,7 @@ test.describe('signed-out responsive experience', () => {
       await expect(page.locator('nav[aria-label="Mobile bottom navigation"]')).toHaveCount(0)
       await expect(page.getByRole('link', { name: 'Sign in to explore' }).first()).toBeVisible()
 
-      const heroImage = page.getByRole('img', { name: 'Friends connecting around a phone at a local café' })
+      const heroImage = page.getByRole('img', { name: 'Friends enjoying time together in a neighbourhood community' })
       await expect(heroImage).toBeVisible()
       await expect.poll(() => heroImage.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)).toBe(true)
 

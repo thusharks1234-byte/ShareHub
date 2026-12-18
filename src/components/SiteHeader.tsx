@@ -38,7 +38,7 @@ export function SiteHeader({ onSearch }: SiteHeaderProps) {
 
   return (
     <header className="site-header sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
+      <div className="site-header__inner mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6 lg:px-8">
         <Link aria-label="ShareHub home" className="brand-lockup shrink-0" to="/">
           <img
             alt="ShareHub — Share Today • Use Tomorrow • Save Together"
@@ -50,23 +50,19 @@ export function SiteHeader({ onSearch }: SiteHeaderProps) {
           <span className="sr-only">Share Today • Use Tomorrow • Save Together</span>
         </Link>
 
-        {user ? <div className="hidden min-w-0 flex-1 justify-center px-3 lg:flex">
+        {user ? <div className="site-header__search hidden min-w-0 flex-1 justify-center px-3 lg:flex">
           <SearchBar onSearch={onSearch} />
         </div> : null}
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-5 xl:flex">
-          {user ? <>
-            <a className="site-nav-link" href="#listings">Explore</a>
-            <a className="site-nav-link" href="#categories">Categories</a>
-          </> : null}
+        {!user ? <nav aria-label="Main navigation" className="site-header__public-nav hidden items-center gap-5 xl:flex">
           <a className="site-nav-link" href="#how-it-works">How it works</a>
-          {!user ? <Link className="site-nav-link" to="/about">Our story</Link> : null}
-        </nav>
+          <Link className="site-nav-link" to="/about">Our story</Link>
+        </nav> : null}
 
-        <div className="hidden shrink-0 items-center gap-2 md:flex">
+        <div className="site-header__actions hidden shrink-0 items-center gap-2 md:flex">
           {user ? (
             <>
-              <nav aria-label="Account navigation" className="user-primary-nav hidden items-center gap-3 xl:flex">
+              <nav aria-label="Account navigation" className="site-header__account-nav user-primary-nav hidden items-center gap-3 xl:flex">
                 <Link className="site-nav-link" to="/dashboard">Dashboard</Link>
                 <Link className="site-nav-link" to="/my-listings">My Listings</Link>
                 <Link className="site-nav-link" to="/inbox">Inbox</Link>
@@ -82,6 +78,7 @@ export function SiteHeader({ onSearch }: SiteHeaderProps) {
                   <div className="user-menu__popover">
                     <Link onClick={() => setUserMenuOpen(false)} to="/dashboard"><LayoutDashboard aria-hidden="true" size={16} /> Dashboard</Link>
                     <Link onClick={() => setUserMenuOpen(false)} to="/my-listings"><Package aria-hidden="true" size={16} /> My Listings</Link>
+                    <Link onClick={() => setUserMenuOpen(false)} to="/inbox"><Inbox aria-hidden="true" size={16} /> Inbox</Link>
                     <Link onClick={() => setUserMenuOpen(false)} to="/profile"><UserRound aria-hidden="true" size={16} /> Profile</Link>
                     <button onClick={handleSignOut} type="button"><LogOut aria-hidden="true" size={16} /> Log out</button>
                   </div>

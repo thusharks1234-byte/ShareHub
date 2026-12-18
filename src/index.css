@@ -730,6 +730,21 @@ button:disabled { cursor:not-allowed; }
 }
 @media (max-width: 390px) { .owner-listing-card { grid-template-columns:88px minmax(0,1fr); }.owner-listing-card__category { font-size:9px; }.owner-listing-card__actions button span { display:none; }.owner-listing-card__actions a,.owner-listing-card__actions button { min-height:30px; padding-inline:6px; }.listing-photo__actions { right:5px; bottom:5px; gap:3px; }.listing-photo__actions button { width:29px; height:29px; } }
 
+/* Keep desktop navigation from competing with search and account actions. */
+.site-header__inner { flex-wrap:nowrap; }
+.site-header__search { flex:1 1 360px; }
+.site-header__search .search-bar { width:100%; min-width:0; }
+.site-header__actions { flex:0 0 auto; }
+.site-header__account-nav { flex:0 0 auto; }
+@media (max-width: 1679px) {
+  .site-header__account-nav { display:none; }
+}
+@media (min-width: 768px) and (max-width: 1279px) {
+  .site-header__inner { gap:12px; }
+  .site-header__search { padding-inline:0; }
+  .site-header__actions { gap:8px; }
+}
+
 /* ShareHub visual refinement: quieter surfaces, clearer hierarchy, and consistent controls. */
 .auth-google-button { font-family:inherit; font-size:13px; font-weight:700; line-height:1.2; }
 .site-header { border-color:#edf1f4; background:rgba(255,255,255,.96); box-shadow:0 2px 12px rgba(24,52,91,.035); }
