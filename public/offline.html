@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>You’re offline — ShareHub</title>
+    <style>
+      :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #18345b; background: #f8fafc; }
+      * { box-sizing: border-box; }
+      body { display: grid; min-height: 100vh; margin: 0; padding: 24px; place-items: center; }
+      main { width: min(100%, 440px); padding: 32px; border: 1px solid #e5ebef; border-radius: 22px; background: white; box-shadow: 0 16px 48px #18345b12; text-align: center; }
+      img { width: min(190px, 70%); height: auto; }
+      h1 { margin: 24px 0 8px; font-size: clamp(24px, 7vw, 32px); letter-spacing: -.04em; }
+      p { margin: 0; color: #718296; font-size: 15px; line-height: 1.6; }
+      button { min-height: 46px; margin-top: 24px; padding: 0 18px; border: 0; border-radius: 12px; background: #1976b9; color: white; cursor: pointer; font: inherit; font-weight: 700; }
+      button:focus-visible { outline: 3px solid #74b8df; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img alt="ShareHub" height="125" src="/assets/sharehub-logo.png" width="190" />
+      <h1>You’re offline right now</h1>
+      <p>Reconnect to the internet and try again to continue using ShareHub.</p>
+      <button onclick="location.reload()" type="button">Try again</button>
+    </main>
+  </body>
+</html>

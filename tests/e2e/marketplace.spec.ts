@@ -53,6 +53,35 @@ test('mobile navigation and footer links have useful destinations', async ({ pag
   await expect(page.getByRole('heading', { name: 'Log in to ShareHub' })).toBeVisible()
 })
 
+test('install notice opens the browser app installation prompt', async ({ page }) => {
+  await page.goto('/')
+  const notice = page.getByRole('status', { name: 'Install ShareHub' })
+  await expect(notice).toBeVisible()
+
+  await page.evaluate(() => {
+    const installEvent = new Event('beforeinstallprompt', { cancelable: true }) as Event & {
+      prompt: () => Promise<void>
+      userChoice: Promise<{ outcome: 'accepted'; platform: string }>
+    }
+    installEvent.prompt = async () => { sessionStorage.setItem('sharehub-install-prompt-called', 'yes') }
+    installEvent.userChoice = Promise.resolve({ outcome: 'accepted', platform: 'web' })
+    window.dispatchEvent(installEvent)
+  })
+
+  await notice.getByRole('button', { name: 'Install app' }).click()
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('sharehub-install-prompt-called'))).toBe('yes')
+  await expect(notice).toHaveCount(0)
+})
+
+test('install notice offers browser instructions and disappears after five seconds', async ({ page }) => {
+  await page.goto('/')
+  const notice = page.getByRole('status', { name: 'Install ShareHub' })
+  await expect(notice).toBeVisible()
+  await notice.getByRole('button', { name: 'How to install' }).click()
+  await expect(notice).toContainText('browser’s address bar or menu')
+  await expect(notice).toHaveCount(0, { timeout: 6000 })
+})
+
 test('About page portrait, location, and layout fit all supported widths', async ({ page }, testInfo) => {
   for (const width of widths) {
     await page.setViewportSize({ width, height: width < 768 ? 844 : 1000 })

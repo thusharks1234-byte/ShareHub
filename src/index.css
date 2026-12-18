@@ -745,6 +745,26 @@ button:disabled { cursor:not-allowed; }
   .site-header__actions { gap:8px; }
 }
 
+.pwa-install-prompt { position:fixed; z-index:90; top:calc(82px + env(safe-area-inset-top)); right:18px; display:flex; width:min(440px,calc(100vw - 36px)); align-items:center; gap:12px; padding:13px; border:1px solid #e3ebef; border-radius:17px; background:rgba(255,255,255,.98); box-shadow:0 16px 42px rgba(24,52,91,.16); color:#18345b; animation:pwa-prompt-enter .22s ease-out both; }
+.pwa-install-prompt__icon { display:grid; width:40px; height:40px; flex:none; place-items:center; border-radius:13px; background:#eaf4ed; color:#318443; }
+.pwa-install-prompt__copy { min-width:0; flex:1; }
+.pwa-install-prompt__copy strong { display:block; font-size:13px; font-weight:800; }
+.pwa-install-prompt__copy p { margin:4px 0 0; color:#728296; font-size:11px; line-height:1.45; }
+.pwa-install-prompt__action { min-height:40px; flex:none; padding:0 12px; border:0; border-radius:11px; background:#1976b9; color:white; cursor:pointer; font:inherit; font-size:11px; font-weight:800; }
+.pwa-install-prompt__action:hover { background:#12669f; }
+.pwa-install-prompt__dismiss { display:grid; width:32px; height:32px; flex:none; place-items:center; border:0; border-radius:9px; background:transparent; color:#8190a0; cursor:pointer; }
+.pwa-install-prompt__dismiss:hover { background:#f2f6f8; color:#18345b; }
+@keyframes pwa-prompt-enter { from { opacity:0; transform:translateY(-7px); } to { opacity:1; transform:translateY(0); } }
+@media (max-width: 767px) {
+  .pwa-install-prompt { top:calc(76px + env(safe-area-inset-top)); right:12px; width:calc(100vw - 24px); gap:9px; padding:10px; border-radius:14px; }
+  .pwa-install-prompt__icon { width:35px; height:35px; border-radius:11px; }
+  .pwa-install-prompt__copy strong { font-size:12px; }
+  .pwa-install-prompt__copy p { font-size:10px; }
+  .pwa-install-prompt__action { min-height:38px; padding-inline:10px; font-size:10px; }
+  .pwa-install-prompt__dismiss { width:28px; height:32px; }
+}
+@media (prefers-reduced-motion: reduce) { .pwa-install-prompt { animation:none; } }
+
 /* ShareHub visual refinement: quieter surfaces, clearer hierarchy, and consistent controls. */
 .auth-google-button { font-family:inherit; font-size:13px; font-weight:700; line-height:1.2; }
 .site-header { border-color:#edf1f4; background:rgba(255,255,255,.96); box-shadow:0 2px 12px rgba(24,52,91,.035); }

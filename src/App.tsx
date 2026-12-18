@@ -4,6 +4,7 @@ import { AuthProvider } from './auth/AuthProvider'
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { AdminRoute } from './auth/AdminRoute'
 import { MobileBottomNav } from './components/MobileBottomNav'
+import { PwaInstallPrompt } from './components/PwaInstallPrompt'
 import { StateMessage } from './components/ui/StateMessage'
 import { ToastProvider } from './components/ui/ToastProvider'
 
@@ -59,6 +60,7 @@ function App() {
           </Routes>
           </Suspense>
           <MobileBottomNav />
+          <PwaInstallPrompt />
         </AuthProvider>
       </ToastProvider>
     </BrowserRouter>
