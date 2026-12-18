@@ -7,20 +7,17 @@ interface InstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
 }
 
+interface NavigatorWithInstall extends Navigator {
+  install?: () => Promise<unknown>
+}
+
 function isInstalled() {
   return window.matchMedia('(display-mode: standalone)').matches ||
     ('standalone' in navigator && navigator.standalone === true)
 }
 
-function manualInstallInstructions() {
-  const userAgent = navigator.userAgent.toLowerCase()
-  if (/iphone|ipad|ipod/.test(userAgent)) {
-    return 'Open the Share menu in your browser and choose “Add to Home Screen”.'
-  }
-  if (/android/.test(userAgent)) {
-    return 'Open Chrome’s menu (⋮) and choose “Install app” or “Add to Home screen”.'
-  }
-  return 'Choose “Install ShareHub” from your browser’s address bar or menu.'
+function supportsDirectInstall() {
+  return typeof (navigator as NavigatorWithInstall).install === 'function'
 }
 
 export function PwaInstallPrompt() {
@@ -28,7 +25,7 @@ export function PwaInstallPrompt() {
   const userId = user?.id
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null)
   const [visible, setVisible] = useState(false)
-  const [showInstructions, setShowInstructions] = useState(false)
+  const [installError, setInstallError] = useState(false)
 
   useEffect(() => {
     if (loading || userId || isInstalled()) return
@@ -41,7 +38,7 @@ export function PwaInstallPrompt() {
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault()
       setInstallEvent(event as InstallPromptEvent)
-      setShowInstructions(false)
+      setInstallError(false)
       showPrompt()
     }
     const handleAppInstalled = () => {
@@ -51,7 +48,10 @@ export function PwaInstallPrompt() {
 
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
     window.addEventListener('appinstalled', handleAppInstalled)
-    initialPromptTimer = window.setTimeout(showPrompt, 900)
+    // Only show an install action when the browser has a native install API.
+    // A manual-instructions fallback looks like a broken install button and
+    // cannot install the app from inside the page.
+    if (supportsDirectInstall()) initialPromptTimer = window.setTimeout(showPrompt, 900)
 
     return () => {
       window.clearTimeout(initialPromptTimer)
@@ -61,36 +61,42 @@ export function PwaInstallPrompt() {
   }, [loading, userId])
 
   async function handleInstall() {
-    if (!installEvent) {
-      setShowInstructions(true)
-      return
-    }
-
     try {
+      const install = (navigator as NavigatorWithInstall).install
+      if (install) {
+        await install.call(navigator)
+        setVisible(false)
+        return
+      }
+
+      if (!installEvent) return
       await installEvent.prompt()
       const choice = await installEvent.userChoice
       setInstallEvent(null)
       if (choice.outcome === 'accepted') setVisible(false)
     } catch {
       setInstallEvent(null)
-      setShowInstructions(true)
+      setInstallError(true)
+      // The newer install API can be retried. A beforeinstallprompt event is
+      // one-shot, so hide that prompt if the browser rejects it.
+      if (!supportsDirectInstall()) setVisible(false)
     }
   }
 
-  if (loading || userId || isInstalled() || !visible) return null
+  if (loading || userId || isInstalled() || !visible || (!installEvent && !supportsDirectInstall())) return null
 
   return (
     <aside aria-label="Install ShareHub" aria-live="polite" className="pwa-install-prompt" role="status">
       <span aria-hidden="true" className="pwa-install-prompt__icon"><Download size={18} /></span>
       <div className="pwa-install-prompt__copy">
         <strong>Get the ShareHub app</strong>
-        <p>{showInstructions
-          ? manualInstallInstructions()
+        <p>{installError
+          ? 'Your browser could not start installation. You can try again on your next visit.'
           : 'Install ShareHub for a full-screen, app-like experience.'}</p>
       </div>
-      {!showInstructions ? <button className="pwa-install-prompt__action" onClick={() => void handleInstall()} type="button">
-        {installEvent ? 'Install app' : 'How to install'}
-      </button> : null}
+      <button className="pwa-install-prompt__action" onClick={() => void handleInstall()} type="button">
+        Install app
+      </button>
       <button aria-label="Dismiss install prompt" className="pwa-install-prompt__dismiss" onClick={() => setVisible(false)} type="button">
         <X aria-hidden="true" size={17} />
       </button>

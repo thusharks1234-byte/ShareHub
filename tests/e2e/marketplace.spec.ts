@@ -55,10 +55,10 @@ test('mobile navigation and footer links have useful destinations', async ({ pag
 
 test('install notice opens the browser app installation prompt', async ({ page }) => {
   await page.goto('/')
-  const notice = page.getByRole('status', { name: 'Install ShareHub' })
-  await expect(notice).toBeVisible()
-
   await page.evaluate(() => {
+    // Exercise the beforeinstallprompt fallback explicitly, independent of
+    // whether this Playwright Chromium build also exposes navigator.install.
+    Object.defineProperty(navigator, 'install', { configurable: true, value: undefined })
     const installEvent = new Event('beforeinstallprompt', { cancelable: true }) as Event & {
       prompt: () => Promise<void>
       userChoice: Promise<{ outcome: 'accepted'; platform: string }>
@@ -68,6 +68,8 @@ test('install notice opens the browser app installation prompt', async ({ page }
     window.dispatchEvent(installEvent)
   })
 
+  const notice = page.getByRole('status', { name: 'Install ShareHub' })
+  await expect(notice).toBeVisible()
   await notice.getByRole('button', { name: 'Install app' }).click()
   await expect.poll(() => page.evaluate(() => sessionStorage.getItem('sharehub-install-prompt-called'))).toBe('yes')
   await expect(notice).toHaveCount(0)
@@ -75,10 +77,19 @@ test('install notice opens the browser app installation prompt', async ({ page }
 
 test('install notice stays open until dismissed', async ({ page }) => {
   await page.goto('/')
+  await page.evaluate(() => {
+    const installEvent = new Event('beforeinstallprompt', { cancelable: true }) as Event & {
+      prompt: () => Promise<void>
+      userChoice: Promise<{ outcome: 'dismissed'; platform: string }>
+    }
+    installEvent.prompt = async () => undefined
+    installEvent.userChoice = Promise.resolve({ outcome: 'dismissed', platform: 'web' })
+    window.dispatchEvent(installEvent)
+  })
   const notice = page.getByRole('status', { name: 'Install ShareHub' })
   await expect(notice).toBeVisible()
-  await notice.getByRole('button', { name: 'How to install' }).click()
-  await expect(notice).toContainText('browser’s address bar or menu')
+  await expect(notice.getByRole('button', { name: 'Install app' })).toBeVisible()
+  await expect(notice.getByRole('button', { name: 'How to install' })).toHaveCount(0)
   await notice.getByRole('button', { name: 'Dismiss install prompt' }).click()
   await expect(notice).toHaveCount(0)
 })
