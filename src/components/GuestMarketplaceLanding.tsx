@@ -31,7 +31,7 @@ export function GuestMarketplaceLanding() {
       <main>
         <section aria-labelledby="guest-hero-title" className="guest-hero page-container">
           <div className="guest-hero__copy">
-            <span className="guest-hero__eyebrow"><Leaf aria-hidden="true" size={15} /> Share Today • Use Tomorrow • Save Together</span>
+            <span className="guest-hero__eyebrow"><Leaf aria-hidden="true" size={15} /> Share • Use • Save</span>
             <h1 id="guest-hero-title">Good things are <span>closer.</span></h1>
             <p className="guest-hero__lead">Borrow what you need from people nearby. Share more of what your community already has.</p>
             <div className="guest-hero__actions">
