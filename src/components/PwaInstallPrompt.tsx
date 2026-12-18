@@ -1,5 +1,6 @@
 import { Download, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useAuth } from '../auth/useAuth'
 
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>
@@ -23,12 +24,14 @@ function manualInstallInstructions() {
 }
 
 export function PwaInstallPrompt() {
+  const { loading, user } = useAuth()
+  const userId = user?.id
   const [installEvent, setInstallEvent] = useState<InstallPromptEvent | null>(null)
   const [visible, setVisible] = useState(false)
   const [showInstructions, setShowInstructions] = useState(false)
 
   useEffect(() => {
-    if (isInstalled()) return
+    if (loading || userId || isInstalled()) return
 
     let dismissedTimer = 0
     let initialPromptTimer = 0
@@ -60,7 +63,7 @@ export function PwaInstallPrompt() {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
       window.removeEventListener('appinstalled', handleAppInstalled)
     }
-  }, [])
+  }, [loading, userId])
 
   async function handleInstall() {
     if (!installEvent) {
@@ -79,7 +82,7 @@ export function PwaInstallPrompt() {
     }
   }
 
-  if (!visible) return null
+  if (loading || userId || isInstalled() || !visible) return null
 
   return (
     <aside aria-label="Install ShareHub" aria-live="polite" className="pwa-install-prompt" role="status">
