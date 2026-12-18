@@ -73,13 +73,14 @@ test('install notice opens the browser app installation prompt', async ({ page }
   await expect(notice).toHaveCount(0)
 })
 
-test('install notice offers browser instructions and disappears after five seconds', async ({ page }) => {
+test('install notice stays open until dismissed', async ({ page }) => {
   await page.goto('/')
   const notice = page.getByRole('status', { name: 'Install ShareHub' })
   await expect(notice).toBeVisible()
   await notice.getByRole('button', { name: 'How to install' }).click()
   await expect(notice).toContainText('browser’s address bar or menu')
-  await expect(notice).toHaveCount(0, { timeout: 6000 })
+  await notice.getByRole('button', { name: 'Dismiss install prompt' }).click()
+  await expect(notice).toHaveCount(0)
 })
 
 test('About page portrait, location, and layout fit all supported widths', async ({ page }, testInfo) => {

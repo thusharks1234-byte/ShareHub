@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import type { User } from '@supabase/supabase-js'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AuthContext, type AuthContextValue } from '../auth/AuthContext'
@@ -39,7 +39,7 @@ describe('PwaInstallPrompt', () => {
 
   afterEach(() => vi.useRealTimers())
 
-  it('waits for auth restoration, shows only signed out, then dismisses after five seconds', () => {
+  it('waits for auth restoration and keeps the signed-out notice open until dismissed', () => {
     const view = renderPrompt(authValue(true, null))
 
     act(() => { vi.advanceTimersByTime(1000) })
@@ -55,7 +55,10 @@ describe('PwaInstallPrompt', () => {
     act(() => { vi.advanceTimersByTime(1) })
     expect(screen.getByRole('status', { name: 'Install ShareHub' })).toBeTruthy()
 
-    act(() => { vi.advanceTimersByTime(5000) })
+    act(() => { vi.advanceTimersByTime(30_000) })
+    expect(screen.getByRole('status', { name: 'Install ShareHub' })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss install prompt' }))
     expect(screen.queryByRole('status', { name: 'Install ShareHub' })).toBeNull()
   })
 

@@ -33,13 +33,10 @@ export function PwaInstallPrompt() {
   useEffect(() => {
     if (loading || userId || isInstalled()) return
 
-    let dismissedTimer = 0
     let initialPromptTimer = 0
     const showPrompt = () => {
       window.clearTimeout(initialPromptTimer)
       setVisible(true)
-      window.clearTimeout(dismissedTimer)
-      dismissedTimer = window.setTimeout(() => setVisible(false), 5000)
     }
     const handleBeforeInstallPrompt = (event: Event) => {
       event.preventDefault()
@@ -48,7 +45,6 @@ export function PwaInstallPrompt() {
       showPrompt()
     }
     const handleAppInstalled = () => {
-      window.clearTimeout(dismissedTimer)
       setVisible(false)
       setInstallEvent(null)
     }
@@ -59,7 +55,6 @@ export function PwaInstallPrompt() {
 
     return () => {
       window.clearTimeout(initialPromptTimer)
-      window.clearTimeout(dismissedTimer)
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
       window.removeEventListener('appinstalled', handleAppInstalled)
     }
