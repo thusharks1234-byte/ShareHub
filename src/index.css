@@ -1018,3 +1018,74 @@ button:disabled { cursor:not-allowed; }
   .product-card__deposit { align-self:flex-start; }
   .mobile-bottom-nav .mobile-bottom-nav__item { font-size:9.5px; }
 }
+
+/* Shared finishing pass: clearer focus, calmer surfaces, and consistent taps. */
+:root {
+  --sharehub-border: #e4ebf0;
+  --sharehub-muted: #65768a;
+  --sharehub-shadow: 0 12px 32px rgba(24, 52, 91, .07);
+}
+
+::selection { background:#dceefa; color:#18345b; }
+
+:where(a,button,input,textarea,select,[tabindex]):focus-visible {
+  outline:3px solid #1976b966;
+  outline-offset:3px;
+}
+
+.site-header {
+  border-color:var(--sharehub-border);
+  box-shadow:0 3px 18px rgba(24,52,91,.035);
+}
+
+.site-header__inner { min-height:72px; }
+.site-nav-link[aria-current="page"] { color:#1976b9; }
+
+.button:active:not(:disabled),
+.site-header button:active:not(:disabled) { transform:translateY(1px); }
+
+.button:disabled,
+button:disabled { cursor:not-allowed; opacity:.58; }
+
+.input-control:focus,
+.auth-field input:focus,
+.auth-field textarea:focus,
+.listing-input:focus {
+  border-color:#1976b9;
+  box-shadow:0 0 0 4px rgba(25,118,185,.11);
+}
+
+.guest-hero,
+.guest-benefits article,
+.guest-how__card,
+.auth-card,
+.account-card,
+.dashboard-card,
+.profile-card {
+  border-color:var(--sharehub-border);
+}
+
+.guest-how__card { transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
+.guest-how__card:hover { transform:translateY(-3px); border-color:#ccdae4; box-shadow:var(--sharehub-shadow); }
+
+.state-message { box-shadow:0 6px 20px rgba(24,52,91,.035); }
+
+@media (max-width:767px) {
+  .site-header__inner { min-height:66px; gap:8px; padding-block:8px; }
+  .brand-lockup { width:120px; }
+  .mobile-menu { padding:10px 16px max(16px,env(safe-area-inset-bottom)); }
+  .mobile-menu a,.mobile-menu button { min-height:46px; display:flex; align-items:center; gap:10px; font-size:14px; }
+  .guest-hero { box-shadow:0 10px 28px rgba(24,52,91,.05); }
+  .guest-benefits article { border-radius:15px; }
+  .guest-how__card:hover { transform:none; }
+  .mobile-bottom-nav { padding-top:8px; }
+}
+
+@media (max-width:390px) {
+  .site-header__inner { min-height:62px; }
+  .brand-lockup { width:112px; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .guest-how__card { transition:none; }
+}
