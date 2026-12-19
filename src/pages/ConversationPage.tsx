@@ -8,6 +8,7 @@ import { Button } from '../components/ui/Button'
 import { StateMessage } from '../components/ui/StateMessage'
 import { decideContactRequest, getMyConversation, getMyConversations, type ConversationView } from '../services/conversations.service'
 import { getConversationMessages, markConversationMessagesRead, MESSAGE_PAGE_SIZE, sendMessage, subscribeToConversationMessages, type MessageRecord } from '../services/messages.service'
+import { getCurrentPhoneNumber } from '../services/profiles.service'
 import { getSupabaseClient } from '../lib/supabase/client'
 
 function upsertMessage(messages: MessageRecord[], incoming: MessageRecord) {
@@ -17,6 +18,14 @@ function upsertMessage(messages: MessageRecord[], incoming: MessageRecord) {
 
 function initials(name: string | null | undefined) {
   return (name?.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('') || 'S').toUpperCase()
+}
+
+function contactDecisionErrorMessage(cause: unknown) {
+  if (cause instanceof Error) return cause.message
+  if (cause && typeof cause === 'object' && 'message' in cause && typeof cause.message === 'string') {
+    return cause.message
+  }
+  return 'Your response could not be saved. Check your connection and try again.'
 }
 
 export function ConversationPage() {
@@ -34,6 +43,10 @@ export function ConversationPage() {
   const [sendingError, setSendingError] = useState('')
   const [contactActionError, setContactActionError] = useState('')
   const [contactActionBusy, setContactActionBusy] = useState(false)
+  const [contactPhoneCheck, setContactPhoneCheck] = useState<{
+    conversationId: string
+    status: 'ready' | 'missing' | 'error'
+  } | null>(null)
   const [body, setBody] = useState('')
   const [sending, setSending] = useState(false)
   const [total, setTotal] = useState(0)
@@ -46,6 +59,25 @@ export function ConversationPage() {
   const participant = activeConversation?.otherParticipant
   const participantName = participant?.display_name?.trim() || 'ShareHub member'
   const canLoadOlder = messages.length < total
+  const ownerNeedsPhone = Boolean(
+    activeConversation &&
+    activeConversation.owner_id === user?.id &&
+    activeConversation.contact_request_status === 'pending',
+  )
+  const contactPhoneStatus = contactPhoneCheck?.conversationId === conversationId
+    ? contactPhoneCheck.status
+    : 'checking'
+
+  useEffect(() => {
+    if (!ownerNeedsPhone) return
+    let active = true
+    void getCurrentPhoneNumber()
+      .then((phoneNumber) => {
+        if (active) setContactPhoneCheck({ conversationId, status: phoneNumber ? 'ready' : 'missing' })
+      })
+      .catch(() => { if (active) setContactPhoneCheck({ conversationId, status: 'error' }) })
+    return () => { active = false }
+  }, [conversationId, ownerNeedsPhone])
 
   const loadConversation = useCallback(async () => {
     setLoading(true)
@@ -159,7 +191,7 @@ export function ConversationPage() {
       await decideContactRequest(activeConversation.id, decision)
       await loadConversation()
     } catch (cause) {
-      setContactActionError(cause instanceof Error ? cause.message : 'Your response could not be saved. Try again.')
+      setContactActionError(contactDecisionErrorMessage(cause))
     } finally { setContactActionBusy(false) }
   }
 
@@ -183,7 +215,25 @@ export function ConversationPage() {
                 {activeConversation.listing.imageUrl ? <img alt="" src={activeConversation.listing.imageUrl} /> : <span aria-hidden="true">Item</span>}<strong>{activeConversation.listing.title}</strong>
               </Link> : <span className="conversation-product"><strong>Listing unavailable</strong></span>}
             </header>
-            {activeConversation.contact_request_status === 'pending' && activeConversation.owner_id === user?.id ? <section aria-label="Renter contact request" className="contact-request-card"><div><strong>Share your contact details?</strong><p>This renter is interested in your item. Your phone number stays private unless you accept.</p></div><div className="contact-request-card__actions"><Button disabled={contactActionBusy} onClick={() => void handleContactDecision('accepted')}><Check size={16} />{contactActionBusy ? 'Saving…' : 'Agree'}</Button><Button disabled={contactActionBusy} onClick={() => void handleContactDecision('declined')} variant="secondary"><X size={16} />Decline</Button></div>{contactActionError ? <p className="auth-alert auth-alert--error" role="alert">{contactActionError}</p> : null}</section> : null}
+            {activeConversation.contact_request_status === 'pending' && activeConversation.owner_id === user?.id ? (
+              <section aria-label="Renter contact request" className="contact-request-card">
+                <div>
+                  <strong>Share your contact details?</strong>
+                  <p>This renter is interested in your item. Your phone number stays private unless you accept.</p>
+                  {contactPhoneStatus === 'checking' ? <p className="contact-request-card__phone-note" role="status">Checking your private phone number…</p> : null}
+                  {contactPhoneStatus === 'missing' ? <p className="contact-request-card__phone-note" role="status">Add a phone number in your profile before you can agree.</p> : null}
+                  {contactPhoneStatus === 'error' ? <p className="contact-request-card__phone-note" role="alert">We could not verify your phone number. Open your profile and try again.</p> : null}
+                  <Link className="contact-request-card__profile-link" to="/profile">Add or manage your phone number</Link>
+                </div>
+                <div className="contact-request-card__actions">
+                  <Button disabled={contactActionBusy || contactPhoneStatus !== 'ready'} onClick={() => void handleContactDecision('accepted')}>
+                    <Check size={16} />{contactActionBusy ? 'Saving…' : contactPhoneStatus === 'checking' ? 'Checking…' : 'Agree'}
+                  </Button>
+                  <Button disabled={contactActionBusy} onClick={() => void handleContactDecision('declined')} variant="secondary"><X size={16} />Decline</Button>
+                </div>
+                {contactActionError ? <p className="auth-alert auth-alert--error" role="alert">{contactActionError}{/phone number/i.test(contactActionError) ? <> <Link to="/profile">Open your profile</Link></> : null}</p> : null}
+              </section>
+            ) : null}
             {activeConversation.contact_request_status === 'pending' && activeConversation.renter_id === user?.id ? <p className="contact-request-status" role="status">Your interest has been sent. The owner can agree or decline sharing their phone number; you can message them here meanwhile.</p> : null}
             {activeConversation.contact_request_status === 'declined' && activeConversation.renter_id === user?.id ? <p className="contact-request-status" role="status">The owner declined to share their phone number. You can continue messaging here.</p> : null}
             {activeConversation.contact_request_status === 'accepted' && activeConversation.renter_id === user?.id ? <section className="contact-request-card contact-request-card--accepted" aria-label="Owner contact details"><div><strong>Owner agreed to share their contact details</strong><p>{activeConversation.ownerPhone ? <a href={`tel:${activeConversation.ownerPhone}`}><Phone size={16} />{activeConversation.ownerPhone}</a> : 'The owner has not added a phone number to their profile yet.'}</p></div></section> : null}

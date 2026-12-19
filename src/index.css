@@ -1093,7 +1093,10 @@ button:disabled { cursor:not-allowed; opacity:.58; }
 .contact-request-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:14px; margin:14px 18px; padding:16px; border:1px solid #dce8ed; border-radius:15px; background:#f8fbfc; }
 .contact-request-card>div:first-child strong { color:#18345b; font-size:13px; }
 .contact-request-card>div:first-child p { margin:5px 0 0; color:#65768a; font-size:12px; line-height:1.55; }
+.contact-request-card>div:first-child .contact-request-card__phone-note { color:#8a5b17; font-size:12px; font-weight:700; }
 .contact-request-card__actions { display:flex; gap:8px; }
+.contact-request-card__profile-link { display:inline-flex; margin-top:7px; color:#1976b9; font-size:12px; font-weight:800; text-decoration:none; text-underline-offset:3px; }
+.contact-request-card__profile-link:hover { text-decoration:underline; }
 .contact-request-card--accepted { border-color:#d5e9d9; background:#f4faf5; }
 .contact-request-card--accepted a { display:inline-flex; align-items:center; gap:8px; color:#1976b9; font-weight:800; text-decoration:none; }
 .contact-request-status { margin:12px 18px; padding:12px 14px; border-radius:12px; background:#f4f6f8; color:#65768a; font-size:12px; }
