@@ -43,6 +43,7 @@ export type Database = {
       }
       conversations: {
         Row: {
+          contact_request_status: string
           created_at: string
           id: string
           last_message_at: string | null
@@ -51,6 +52,7 @@ export type Database = {
           renter_id: string
         }
         Insert: {
+          contact_request_status?: string
           created_at?: string
           id?: string
           last_message_at?: string | null
@@ -59,6 +61,7 @@ export type Database = {
           renter_id: string
         }
         Update: {
+          contact_request_status?: string
           created_at?: string
           id?: string
           last_message_at?: string | null
@@ -262,9 +265,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      decide_contact_request: {
+        Args: { p_conversation_id: string; p_decision: string }
+        Returns: undefined
+      }
+      get_accepted_owner_phone: {
+        Args: { p_conversation_id: string }
+        Returns: string | null
+      }
+      get_my_phone_number: {
+        Args: Record<PropertyKey, never>
+        Returns: string | null
+      }
       is_sharehub_admin: {
         Args: Record<PropertyKey, never>
         Returns: boolean
+      }
+      set_my_phone_number: {
+        Args: { p_phone_number: string }
+        Returns: undefined
       }
     }
     Enums: {

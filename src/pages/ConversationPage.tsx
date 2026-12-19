@@ -1,4 +1,4 @@
-import { ArrowLeft, Send, ChevronUp, Wifi, WifiOff } from 'lucide-react'
+import { ArrowLeft, Check, Phone, Send, ChevronUp, Wifi, WifiOff, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
@@ -6,7 +6,7 @@ import { AccountHeader } from '../components/AccountHeader'
 import { ConversationList } from '../components/messaging/ConversationList'
 import { Button } from '../components/ui/Button'
 import { StateMessage } from '../components/ui/StateMessage'
-import { getMyConversation, getMyConversations, type ConversationView } from '../services/conversations.service'
+import { decideContactRequest, getMyConversation, getMyConversations, type ConversationView } from '../services/conversations.service'
 import { getConversationMessages, markConversationMessagesRead, MESSAGE_PAGE_SIZE, sendMessage, subscribeToConversationMessages, type MessageRecord } from '../services/messages.service'
 import { getSupabaseClient } from '../lib/supabase/client'
 
@@ -32,6 +32,8 @@ export function ConversationPage() {
   const [loadError, setLoadError] = useState('')
   const [olderError, setOlderError] = useState('')
   const [sendingError, setSendingError] = useState('')
+  const [contactActionError, setContactActionError] = useState('')
+  const [contactActionBusy, setContactActionBusy] = useState(false)
   const [body, setBody] = useState('')
   const [sending, setSending] = useState(false)
   const [total, setTotal] = useState(0)
@@ -149,6 +151,18 @@ export function ConversationPage() {
     finally { setSending(false) }
   }
 
+  async function handleContactDecision(decision: 'accepted' | 'declined') {
+    if (!activeConversation || activeConversation.owner_id !== user?.id) return
+    setContactActionBusy(true)
+    setContactActionError('')
+    try {
+      await decideContactRequest(activeConversation.id, decision)
+      await loadConversation()
+    } catch (cause) {
+      setContactActionError(cause instanceof Error ? cause.message : 'Your response could not be saved. Try again.')
+    } finally { setContactActionBusy(false) }
+  }
+
   const renderedMessages = useMemo(() => messagesFor === conversationId ? messages : [], [conversationId, messages, messagesFor])
 
   return (
@@ -169,6 +183,10 @@ export function ConversationPage() {
                 {activeConversation.listing.imageUrl ? <img alt="" src={activeConversation.listing.imageUrl} /> : <span aria-hidden="true">Item</span>}<strong>{activeConversation.listing.title}</strong>
               </Link> : <span className="conversation-product"><strong>Listing unavailable</strong></span>}
             </header>
+            {activeConversation.contact_request_status === 'pending' && activeConversation.owner_id === user?.id ? <section aria-label="Renter contact request" className="contact-request-card"><div><strong>Share your contact details?</strong><p>This renter is interested in your item. Your phone number stays private unless you accept.</p></div><div className="contact-request-card__actions"><Button disabled={contactActionBusy} onClick={() => void handleContactDecision('accepted')}><Check size={16} />{contactActionBusy ? 'Saving…' : 'Agree'}</Button><Button disabled={contactActionBusy} onClick={() => void handleContactDecision('declined')} variant="secondary"><X size={16} />Decline</Button></div>{contactActionError ? <p className="auth-alert auth-alert--error" role="alert">{contactActionError}</p> : null}</section> : null}
+            {activeConversation.contact_request_status === 'pending' && activeConversation.renter_id === user?.id ? <p className="contact-request-status" role="status">Your interest has been sent. The owner can agree or decline sharing their phone number; you can message them here meanwhile.</p> : null}
+            {activeConversation.contact_request_status === 'declined' && activeConversation.renter_id === user?.id ? <p className="contact-request-status" role="status">The owner declined to share their phone number. You can continue messaging here.</p> : null}
+            {activeConversation.contact_request_status === 'accepted' && activeConversation.renter_id === user?.id ? <section className="contact-request-card contact-request-card--accepted" aria-label="Owner contact details"><div><strong>Owner agreed to share their contact details</strong><p>{activeConversation.ownerPhone ? <a href={`tel:${activeConversation.ownerPhone}`}><Phone size={16} />{activeConversation.ownerPhone}</a> : 'The owner has not added a phone number to their profile yet.'}</p></div></section> : null}
             <div className="conversation-connection" role="status">{connection === 'SUBSCRIBED' ? <><Wifi size={14} /> Live updates connected</> : <><WifiOff size={14} /> Live updates reconnecting</>}</div>
             <div className="conversation-messages" ref={scrollRef} aria-live="polite" role="log">
               {canLoadOlder ? <div className="conversation-older"><Button disabled={messagesLoading} onClick={() => void loadOlder()} variant="secondary"><ChevronUp size={15} />{messagesLoading ? 'Loading…' : 'Load older messages'}</Button></div> : null}

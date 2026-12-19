@@ -8,7 +8,7 @@ import { ProductCard } from '../components/ProductCard'
 import { Button } from '../components/ui/Button'
 import { StateMessage } from '../components/ui/StateMessage'
 import { getMyListings } from '../services/listing-management.service'
-import { getCurrentProfile, updateCurrentProfile, uploadCurrentProfileImage, type ProfileRecord } from '../services/profiles.service'
+import { getCurrentPhoneNumber, getCurrentProfile, updateCurrentPhoneNumber, updateCurrentProfile, uploadCurrentProfileImage, type ProfileRecord } from '../services/profiles.service'
 import type { ListingView } from '../services/listings.service'
 
 type PageData = { error: boolean; listings: ListingView[]; profile: ProfileRecord | null; userId: string }
@@ -21,6 +21,7 @@ export function ProfilePage() {
   const [bio, setBio] = useState('')
   const [city, setCity] = useState('')
   const [locality, setLocality] = useState('')
+  const [phoneNumber, setPhoneNumber] = useState('')
   const [saving, setSaving] = useState(false)
   const [photoUploading, setPhotoUploading] = useState(false)
   const [photoMessage, setPhotoMessage] = useState('')
@@ -32,14 +33,15 @@ export function ProfilePage() {
   useEffect(() => {
     if (!userId) return
     let active = true
-    Promise.all([getCurrentProfile(), getMyListings()])
-      .then(([profile, listings]) => {
+    Promise.all([getCurrentProfile(), getMyListings(), getCurrentPhoneNumber()])
+      .then(([profile, listings, phone]) => {
         if (!active) return
         setData({ error: false, listings, profile, userId })
         setDisplayName(profile?.display_name ?? '')
         setBio(profile?.bio ?? '')
         setCity(profile?.city ?? '')
         setLocality(profile?.locality ?? '')
+        setPhoneNumber(phone)
       })
       .catch(() => { if (active) setData({ error: true, listings: [], profile: null, userId }) })
     return () => { active = false }
@@ -51,6 +53,10 @@ export function ProfilePage() {
     event.preventDefault()
     const cleanName = displayName.trim()
     if (!cleanName) { setSaveError('Enter a display name.'); return }
+    if (phoneNumber.trim() && !/^\+?[0-9]{7,15}$/.test(phoneNumber.replace(/[\s().-]/g, ''))) {
+      setSaveError('Enter a phone number with 7 to 15 digits, or leave it blank.')
+      return
+    }
     setSaveError('')
     setSaved(false)
     setSaving(true)
@@ -61,6 +67,7 @@ export function ProfilePage() {
         city: city.trim() || null,
         locality: locality.trim() || null,
       })
+      await updateCurrentPhoneNumber(phoneNumber.trim())
       setData((previous) => previous?.userId === userId ? { ...previous, profile } : previous)
       setSaved(true)
     } catch {
@@ -104,6 +111,7 @@ export function ProfilePage() {
                   <label className="auth-field" htmlFor="profile-city"><span>City</span><input id="profile-city" autoComplete="address-level2" maxLength={100} onChange={(event) => setCity(event.currentTarget.value)} value={city} /></label>
                   <label className="auth-field" htmlFor="profile-locality"><span>Locality</span><input id="profile-locality" autoComplete="address-level3" maxLength={100} onChange={(event) => setLocality(event.currentTarget.value)} value={locality} /></label>
                 </div>
+                <label className="auth-field" htmlFor="profile-phone"><span>Phone number</span><input id="profile-phone" autoComplete="tel" inputMode="tel" maxLength={24} onChange={(event) => setPhoneNumber(event.currentTarget.value)} placeholder="Add your phone number" value={phoneNumber} /><small>Kept private. Shared with a renter only after you accept their contact request.</small></label>
                 {saveError ? <div className="auth-alert auth-alert--error" role="alert">{saveError}</div> : null}
                 {saved ? <div className="auth-alert auth-alert--success" role="status">Your profile changes have been saved.</div> : null}
                 <Button disabled={saving} type="submit"><Save aria-hidden="true" size={16} />{saving ? 'Saving…' : 'Save changes'}</Button>

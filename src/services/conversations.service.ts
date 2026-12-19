@@ -12,6 +12,7 @@ export type ConversationView = ConversationRecord & {
   latestMessage: ConversationMessagePreview | null
   otherParticipant: ConversationParticipant | null
   unreadCount: number
+  ownerPhone: string | null
 }
 
 async function getSignedInUser() {
@@ -66,22 +67,36 @@ async function enrichConversations(rows: ConversationRecord[], userId: string): 
   }))
   const summaryById = new Map(summaries.map((summary) => [summary.conversationId, summary]))
 
-  return rows.map((conversation) => {
+  return (await Promise.all(rows.map(async (conversation) => {
     const listing = listingById.get(conversation.listing_id)
     const otherId = conversation.owner_id === userId ? conversation.renter_id : conversation.owner_id
     const summary = summaryById.get(conversation.id)
+    const ownerPhoneResult = conversation.renter_id === userId && conversation.contact_request_status === 'accepted'
+      ? await client.rpc('get_accepted_owner_phone', { p_conversation_id: conversation.id })
+      : null
+    if (ownerPhoneResult?.error) throw ownerPhoneResult.error
     return {
       ...conversation,
       listing: listing ? { ...listing, imageUrl: imageByListing.get(listing.id) ?? null } : null,
       latestMessage: summary?.latestMessage ?? null,
       otherParticipant: participantById.get(otherId) ?? null,
       unreadCount: summary?.unreadCount ?? 0,
+      ownerPhone: ownerPhoneResult?.data ?? null,
     }
-  }).sort((a, b) => {
+  }))).sort((a, b) => {
     const aTime = new Date(a.last_message_at ?? a.created_at).getTime()
     const bTime = new Date(b.last_message_at ?? b.created_at).getTime()
     return bTime - aTime
   })
+}
+
+export async function decideContactRequest(conversationId: string, decision: 'accepted' | 'declined'): Promise<void> {
+  await getSignedInUser()
+  const { error } = await getSupabaseClient().rpc('decide_contact_request', {
+    p_conversation_id: conversationId,
+    p_decision: decision,
+  })
+  if (error) throw error
 }
 
 export async function getMyConversations(): Promise<ConversationView[]> {

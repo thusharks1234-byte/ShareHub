@@ -26,6 +26,23 @@ export async function getCurrentProfile(): Promise<ProfileRecord | null> {
   return data
 }
 
+export async function getCurrentPhoneNumber(): Promise<string> {
+  const { data: auth, error: authError } = await getSupabaseClient().auth.getUser()
+  if (authError) throw authError
+  if (!auth.user) throw new Error('Sign in to view your phone number.')
+  const { data, error } = await getSupabaseClient().rpc('get_my_phone_number')
+  if (error) throw error
+  return data ?? ''
+}
+
+export async function updateCurrentPhoneNumber(phoneNumber: string): Promise<void> {
+  const { data: auth, error: authError } = await getSupabaseClient().auth.getUser()
+  if (authError) throw authError
+  if (!auth.user) throw new Error('Sign in to update your phone number.')
+  const { error } = await getSupabaseClient().rpc('set_my_phone_number', { p_phone_number: phoneNumber })
+  if (error) throw error
+}
+
 export async function updateCurrentProfile(changes: ProfileUpdate): Promise<ProfileRecord> {
   const client = getSupabaseClient()
   const { data: auth, error: authError } = await client.auth.getUser()

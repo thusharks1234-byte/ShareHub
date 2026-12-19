@@ -1089,3 +1089,16 @@ button:disabled { cursor:not-allowed; opacity:.58; }
 @media (prefers-reduced-motion:reduce) {
   .guest-how__card { transition:none; }
 }
+
+.contact-request-card { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:14px; margin:14px 18px; padding:16px; border:1px solid #dce8ed; border-radius:15px; background:#f8fbfc; }
+.contact-request-card>div:first-child strong { color:#18345b; font-size:13px; }
+.contact-request-card>div:first-child p { margin:5px 0 0; color:#65768a; font-size:12px; line-height:1.55; }
+.contact-request-card__actions { display:flex; gap:8px; }
+.contact-request-card--accepted { border-color:#d5e9d9; background:#f4faf5; }
+.contact-request-card--accepted a { display:inline-flex; align-items:center; gap:8px; color:#1976b9; font-weight:800; text-decoration:none; }
+.contact-request-status { margin:12px 18px; padding:12px 14px; border-radius:12px; background:#f4f6f8; color:#65768a; font-size:12px; }
+@media (max-width:640px) {
+  .contact-request-card { grid-template-columns:1fr; margin:10px; padding:14px; }
+  .contact-request-card__actions { display:grid; grid-template-columns:1fr 1fr; }
+  .contact-request-card__actions .button { min-height:44px; }
+}
