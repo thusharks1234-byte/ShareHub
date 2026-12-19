@@ -1161,3 +1161,16 @@ button:disabled { cursor:not-allowed; opacity:.58; }
   .guest-hero__copy h1 { font-size:36px; }
   .contact-request-card__actions .button { gap:4px; padding-inline:5px; }
 }
+
+/* Keep the persistent install prompt clear of the header and page content. */
+.pwa-install-prompt { top:calc(84px + env(safe-area-inset-top)); }
+body:has(.pwa-install-prompt) .guest-page .guest-hero { margin-top:112px; }
+
+@media (max-width:767px) {
+  .pwa-install-prompt { top:calc(94px + env(safe-area-inset-top)); }
+  body:has(.pwa-install-prompt) .guest-page .guest-hero { margin-top:112px; }
+}
+
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto; }
+}
