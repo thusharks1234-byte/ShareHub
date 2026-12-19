@@ -1102,3 +1102,62 @@ button:disabled { cursor:not-allowed; opacity:.58; }
   .contact-request-card__actions { display:grid; grid-template-columns:1fr 1fr; }
   .contact-request-card__actions .button { min-height:44px; }
 }
+
+/* Final responsive pass across account, listing, and conversation screens. */
+@media (max-width:767px) {
+  .page-container { width:calc(100% - 28px); }
+  .account-header__inner { width:calc(100% - 28px); }
+  .account-header__brand { width:116px; }
+  .account-menu__trigger { min-height:42px; }
+  .account-menu__avatar,.account-menu__avatar.profile-avatar--small { width:32px; height:32px; }
+
+  .account-card,.dashboard-activity-card,.dashboard-recent-messages,
+  .messaging-layout,.listing-detail__info,.listing-form__section { border-radius:16px; }
+  .profile-page__heading,.dashboard-welcome,.my-listings-heading,
+  .listing-editor__heading,.messaging-heading { gap:12px; }
+  .section-subtitle { max-width:58ch; }
+
+  .auth-field input,.auth-field textarea,.input-control,
+  .listing-input,.conversation-compose textarea { font-size:16px; }
+  .auth-field input,.auth-field textarea,.input-control,.listing-input { min-height:48px; }
+  .button,.site-header .button,.owner-listing-card__actions a,
+  .owner-listing-card__actions button,.listing-submit-row button { min-height:44px; }
+
+  .profile-form__location { gap:13px; }
+  .profile-account-column { gap:10px; }
+  .profile-active-listings { margin-top:28px; }
+  .owner-listing-card { grid-template-columns:minmax(88px, .34fr) minmax(0, 1fr); }
+  .owner-listing-card__actions { flex-wrap:wrap; }
+
+  .conversation-panel__header { flex-wrap:wrap; }
+  .conversation-panel__header>div { min-width:0; flex:1; }
+  .conversation-product { flex:1 1 100%; max-width:none; }
+  .conversation-product strong { font-size:11px; }
+  .conversation-message { max-width:min(84%, 34rem); }
+  .conversation-compose { padding-bottom:calc(10px + env(safe-area-inset-bottom)); }
+  .contact-request-card { margin:10px 12px; }
+  .contact-request-card>div:first-child p { font-size:13px; }
+  .contact-request-card__actions .button { gap:6px; padding-inline:10px; font-size:12px; }
+
+  .mobile-bottom-nav { padding:7px 8px max(8px,env(safe-area-inset-bottom)); }
+  .mobile-bottom-nav .mobile-bottom-nav__item { min-height:50px; }
+}
+
+@media (max-width:390px) {
+  .page-container,.account-header__inner { width:calc(100% - 24px); }
+  .account-header__brand { width:108px; }
+  .dashboard-stat-card { min-width:0; }
+  .dashboard-stat-card>a { max-width:100%; overflow-wrap:anywhere; }
+  .contact-request-card { margin:8px; padding:12px; }
+  .contact-request-card__actions { gap:6px; }
+  .contact-request-card__actions .button { padding-inline:7px; font-size:11px; }
+  .mobile-bottom-nav .mobile-bottom-nav__item { min-height:48px; font-size:9px; }
+}
+
+@media (max-width:350px) {
+  .account-menu__trigger { gap:4px; padding-inline:4px; }
+  .mobile-bottom-nav { padding-inline:4px; }
+  .mobile-bottom-nav .mobile-bottom-nav__item { font-size:8px; }
+  .guest-hero__copy h1 { font-size:36px; }
+  .contact-request-card__actions .button { gap:4px; padding-inline:5px; }
+}
