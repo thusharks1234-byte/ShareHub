@@ -6,7 +6,8 @@ import { Button } from '../components/ui/Button'
 import { StateMessage } from '../components/ui/StateMessage'
 import { useToast } from '../components/ui/ToastContext'
 import { getSupabaseClient } from '../lib/supabase/client'
-import { deleteAdminCategory, deleteAdminListing, getAdminCategories, getAdminListings, saveAdminCategory, setAdminListingStatus, type AdminListing } from '../services/admin.service'
+import { deleteAdminCategory, deleteAdminListing, getAdminCategories, getAdminListings, getAdminRentalRequests, saveAdminCategory, setAdminListingStatus, type AdminListing, type AdminRentalRequest } from '../services/admin.service'
+import { formatRentalDate } from '../services/rental-requests.service'
 import type { Tables } from '../types/database.types'
 
 type Category = Tables<'categories'>
@@ -18,6 +19,7 @@ export function AdminDashboardPage() {
   const { notify } = useToast()
   const [listings, setListings] = useState<AdminListing[]>([])
   const [categories, setCategories] = useState<Category[]>([])
+  const [rentalRequests, setRentalRequests] = useState<AdminRentalRequest[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [busyId, setBusyId] = useState('')
@@ -31,9 +33,10 @@ export function AdminDashboardPage() {
     setLoading(true)
     setError('')
     try {
-      const [listingRows, categoryRows] = await Promise.all([getAdminListings(), getAdminCategories()])
+      const [listingRows, categoryRows, rentalRows] = await Promise.all([getAdminListings(), getAdminCategories(), getAdminRentalRequests()])
       setListings(listingRows)
       setCategories(categoryRows)
+      setRentalRequests(rentalRows)
     } catch {
       setError('ShareHub admin data could not be loaded. Confirm the admin migration is applied and Storage access is configured.')
     } finally {
@@ -45,8 +48,8 @@ export function AdminDashboardPage() {
     let active = true
     void (async () => {
       try {
-        const [listingRows, categoryRows] = await Promise.all([getAdminListings(), getAdminCategories()])
-        if (active) { setListings(listingRows); setCategories(categoryRows) }
+        const [listingRows, categoryRows, rentalRows] = await Promise.all([getAdminListings(), getAdminCategories(), getAdminRentalRequests()])
+        if (active) { setListings(listingRows); setCategories(categoryRows); setRentalRequests(rentalRows) }
       } catch {
         if (active) setError('ShareHub admin data could not be loaded. Confirm the admin migration is applied and Storage access is configured.')
       } finally {
@@ -171,6 +174,17 @@ export function AdminDashboardPage() {
               ))}
             </div>
           ) : null}
+        </section>
+
+        <section aria-labelledby="admin-rentals-title" className="admin-panel">
+          <div className="admin-panel__heading"><div><h2 id="admin-rentals-title">Rental requests and schedule</h2><p>Accepted requests show who is renting each item and the agreed rental dates.</p></div><span>{rentalRequests.filter((request) => request.status === 'accepted').length} accepted</span></div>
+          {loading ? <StateMessage kind="loading" message="Retrieving rental requests from Supabase." title="Loading rental schedule" /> : null}
+          {!loading && !error && rentalRequests.length === 0 ? <StateMessage kind="empty" message="Owner-approved rental requests will appear here with the renter and dates." title="No rental requests yet" /> : null}
+          {!loading && !error && rentalRequests.length > 0 ? <div className="admin-rental-list">{rentalRequests.map((request) => <article className="admin-rental-row" key={request.id}>
+            <div className="admin-rental-row__main"><span className={'listing-status listing-status--' + request.status}>{request.status}</span><h3>{request.listingTitle}</h3><p>Renter: <strong>{request.renterName}</strong></p></div>
+            <div className="admin-rental-row__dates"><span>Rental period</span><strong>{formatRentalDate(request.start_on)} – {request.return_on ? formatRentalDate(request.return_on) : 'Date unavailable'}</strong><small>{request.duration_days} {request.duration_days === 1 ? 'day' : 'days'}</small></div>
+            <div className="admin-rental-row__price"><span>Listed rent total</span><strong>₹{currency.format(request.total_rent ?? request.daily_rate * request.duration_days)}</strong><small>₹{currency.format(request.daily_rate)} / day</small></div>
+          </article>)}</div> : null}
         </section>
 
         <section aria-labelledby="admin-categories-title" className="admin-panel admin-category-panel">

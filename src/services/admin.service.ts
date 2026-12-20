@@ -7,6 +7,11 @@ export type AdminListing = Tables<'listings'> & {
   imageUrl: string | null
 }
 
+export type AdminRentalRequest = Tables<'rental_requests'> & {
+  listingTitle: string
+  renterName: string
+}
+
 export async function isShareHubAdmin(): Promise<boolean> {
   const { data, error } = await getSupabaseClient().rpc('is_sharehub_admin')
   if (error) throw error
@@ -44,6 +49,31 @@ export async function getAdminListings(): Promise<AdminListing[]> {
       imageUrl: path ? urls.get(path) ?? null : null,
     }
   })
+}
+
+export async function getAdminRentalRequests(): Promise<AdminRentalRequest[]> {
+  const client = getSupabaseClient()
+  const { data: requests, error } = await client
+    .from('rental_requests')
+    .select('*')
+    .order('start_on', { ascending: false })
+  if (error) throw error
+  if (!requests.length) return []
+
+  const [{ data: listings, error: listingError }, { data: profiles, error: profileError }] = await Promise.all([
+    client.from('listings').select('id, title').in('id', [...new Set(requests.map((row) => row.listing_id))]),
+    client.from('profiles').select('id, display_name').in('id', [...new Set(requests.map((row) => row.renter_id))]),
+  ])
+  if (listingError) throw listingError
+  if (profileError) throw profileError
+  const listingNames = new Map(listings.map((row) => [row.id, row.title]))
+  const renterNames = new Map(profiles.map((row) => [row.id, row.display_name]))
+
+  return requests.map((request) => ({
+    ...request,
+    listingTitle: listingNames.get(request.listing_id) ?? 'Listing unavailable',
+    renterName: renterNames.get(request.renter_id) || 'ShareHub member',
+  }))
 }
 
 export async function setAdminListingStatus(listingId: string, status: 'active' | 'paused'): Promise<void> {
