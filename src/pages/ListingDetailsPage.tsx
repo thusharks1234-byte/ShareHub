@@ -1,4 +1,4 @@
-import { ArrowLeft, ImageOff, MapPin, MessageCircle, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, CalendarCheck2, ImageOff, MapPin, MessageCircle, ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
@@ -7,6 +7,8 @@ import { Button } from '../components/ui/Button'
 import { StateMessage } from '../components/ui/StateMessage'
 import { getOrCreateConversation } from '../services/conversations.service'
 import { getListingDetails, type ListingWithOwner } from '../services/listing-management.service'
+import { getAvailabilityLabel } from '../services/rental-requests.service'
+import { RentalRequestForm } from '../components/RentalRequestForm'
 
 const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
 
@@ -52,6 +54,7 @@ export function ListingDetailsPage() {
 
   const image = listing?.images[activeImage]
   const isOwner = Boolean(user && listing && user.id === listing.owner_id)
+  const availabilityLabel = listing ? getAvailabilityLabel(listing.availability) : null
 
   return (
     <div className="account-page listing-details-page">
@@ -86,6 +89,7 @@ export function ListingDetailsPage() {
                 <div><strong>₹{inr.format(listing.rent_per_day)}</strong><span>per day</span></div>
                 <div><strong>₹{inr.format(listing.security_deposit)}</strong><span>security deposit</span></div>
               </div>
+              {availabilityLabel ? <p className="listing-detail__availability" role="status"><CalendarCheck2 aria-hidden="true" size={16} />{availabilityLabel}</p> : null}
               <section className="listing-detail__section">
                 <h2>About this item</h2>
                 <p className="listing-detail__description">{listing.description}</p>
@@ -100,7 +104,10 @@ export function ListingDetailsPage() {
               {isOwner ? (
                 <Link className="button listing-detail__contact" to={'/my-listings/' + listing.id + '/edit'}>Manage your listing</Link>
               ) : (
-                <Button className="listing-detail__contact" disabled={contacting} onClick={() => void messageOwner()}><MessageCircle aria-hidden="true" size={17} />{contacting ? 'Opening conversation…' : 'Message owner'}</Button>
+                <>
+                  <Button className="listing-detail__contact" disabled={contacting} onClick={() => void messageOwner()}><MessageCircle aria-hidden="true" size={17} />{contacting ? 'Opening conversation…' : 'Message owner'}</Button>
+                  <RentalRequestForm listing={listing} />
+                </>
               )}
               <p className="listing-detail__notice"><ShieldCheck aria-hidden="true" size={15} /> ShareHub displays listing prices and deposits only. No booking or payment is processed here.</p>
             </article>

@@ -260,6 +260,63 @@ export type Database = {
         }
         Relationships: []
       }
+      rental_requests: {
+        Row: {
+          answered_at: string | null
+          conversation_id: string
+          created_at: string
+          daily_rate: number
+          duration_days: number
+          id: string
+          listing_id: string
+          owner_id: string
+          renter_id: string
+          return_on: string | null
+          start_on: string
+          status: string
+          total_rent: number | null
+          updated_at: string
+        }
+        Insert: {
+          answered_at?: string | null
+          conversation_id: string
+          created_at?: string
+          daily_rate: number
+          duration_days: number
+          id?: string
+          listing_id: string
+          owner_id: string
+          renter_id: string
+          return_on?: never
+          start_on: string
+          status?: string
+          total_rent?: never
+          updated_at?: string
+        }
+        Update: {
+          answered_at?: string | null
+          conversation_id?: string
+          created_at?: string
+          daily_rate?: number
+          duration_days?: number
+          id?: string
+          listing_id?: string
+          owner_id?: string
+          renter_id?: string
+          return_on?: never
+          start_on?: string
+          status?: string
+          total_rent?: never
+          updated_at?: string
+        }
+        Relationships: [
+          { foreignKeyName: "rental_requests_conversation_id_fkey"; columns: ["conversation_id"]; isOneToOne: false; referencedRelation: "conversations"; referencedColumns: ["id"] },
+          { foreignKeyName: "rental_requests_listing_id_fkey"; columns: ["listing_id"]; isOneToOne: false; referencedRelation: "listings"; referencedColumns: ["id"] },
+          { foreignKeyName: "rental_requests_listing_owner_fkey"; columns: ["listing_id", "owner_id"]; isOneToOne: false; referencedRelation: "listings"; referencedColumns: ["id", "owner_id"] },
+          { foreignKeyName: "rental_requests_owner_id_fkey"; columns: ["owner_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "rental_requests_renter_id_fkey"; columns: ["renter_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -284,6 +341,22 @@ export type Database = {
       set_my_phone_number: {
         Args: { p_phone_number: string }
         Returns: undefined
+      }
+      cancel_rental_request: {
+        Args: { p_request_id: string }
+        Returns: undefined
+      }
+      create_rental_request: {
+        Args: { p_conversation_id: string; p_duration_days: number; p_start_on: string }
+        Returns: Tables<"rental_requests">
+      }
+      decide_rental_request: {
+        Args: { p_decision: string; p_request_id: string }
+        Returns: Tables<"rental_requests">
+      }
+      get_listing_availability: {
+        Args: { p_listing_ids: string[] }
+        Returns: { listing_id: string; return_on: string; start_on: string }[]
       }
     }
     Enums: {

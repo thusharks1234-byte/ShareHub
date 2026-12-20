@@ -3,6 +3,7 @@ import type { Tables } from '../types/database.types'
 import type { CategoryRecord } from './categories.service'
 import type { ListingImageView, ListingView } from './listings.service'
 import { getListingImageUrls } from './storage.service'
+import { getListingAvailability } from './rental-requests.service'
 
 export type PublicProfile = Pick<Tables<'profiles'>, 'id' | 'display_name' | 'avatar_path' | 'bio' | 'city' | 'locality'>
 
@@ -31,9 +32,10 @@ export async function getPublicOwnerProfile(profileId: string): Promise<PublicOw
   if (!listings.length) return { profile, activeListings: [] }
 
   const listingIds = listings.map((listing) => listing.id)
-  const [imagesResult, categoriesResult] = await Promise.all([
+  const [imagesResult, categoriesResult, availability] = await Promise.all([
     client.from('listing_images').select('*').in('listing_id', listingIds).order('display_order', { ascending: true }),
     client.from('categories').select('*'),
+    getListingAvailability(listingIds),
   ])
   if (imagesResult.error) throw imagesResult.error
   if (categoriesResult.error) throw categoriesResult.error
@@ -57,6 +59,7 @@ export async function getPublicOwnerProfile(profileId: string): Promise<PublicOw
       ...listing,
       category: categoriesById.get(listing.category_id) ?? null,
       images: imagesByListing.get(listing.id) ?? [],
+      availability: availability.get(listing.id) ?? [],
     })),
   }
 }

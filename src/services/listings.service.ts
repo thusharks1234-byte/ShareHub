@@ -2,6 +2,7 @@ import { getSupabaseClient } from '../lib/supabase/client'
 import type { CategoryRecord } from './categories.service'
 import { getListingImageUrls } from './storage.service'
 import type { Tables } from '../types/database.types'
+import { getListingAvailability, type ListingAvailabilityRange } from './rental-requests.service'
 
 export type ListingRecord = Tables<'listings'>
 export type ListingImageRecord = Tables<'listing_images'>
@@ -25,6 +26,7 @@ export interface ListingImageView extends ListingImageRecord {
 export interface ListingView extends ListingRecord {
   category: CategoryRecord | null
   images: ListingImageView[]
+  availability: ListingAvailabilityRange[]
 }
 
 export interface ListingPage {
@@ -78,7 +80,10 @@ export async function getActiveListings(
     .order('display_order', { ascending: true })
   if (imageError) throw imageError
 
-  const imageUrls = await getListingImageUrls((imageRows ?? []).map((image) => image.storage_path))
+  const [imageUrls, availability] = await Promise.all([
+    getListingImageUrls((imageRows ?? []).map((image) => image.storage_path)),
+    getListingAvailability(listings.map((listing) => listing.id)),
+  ])
   const imagesByListing = new Map<string, ListingImageView[]>()
   for (const image of imageRows ?? []) {
     const items = imagesByListing.get(image.listing_id) ?? []
@@ -94,6 +99,7 @@ export async function getActiveListings(
       ...listing,
       category: categoryById.get(listing.category_id) ?? null,
       images: imagesByListing.get(listing.id) ?? [],
+      availability: availability.get(listing.id) ?? [],
     })),
     total: count ?? 0,
   }

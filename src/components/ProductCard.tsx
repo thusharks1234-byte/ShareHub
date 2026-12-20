@@ -2,6 +2,7 @@ import { ImageOff, MapPin } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { ListingView } from '../services/listings.service'
+import { getAvailabilityLabel } from '../services/rental-requests.service'
 
 interface ProductCardProps {
   listing: ListingView
@@ -12,6 +13,7 @@ const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
 export function ProductCard({ listing }: ProductCardProps) {
   const [imageFailed, setImageFailed] = useState(false)
   const imageUrl = listing.images[0]?.signedUrl
+  const availabilityLabel = getAvailabilityLabel(listing.availability)
 
   return (
     <Link aria-label={'View listing: ' + listing.title} className="product-card group product-card__link" to={'/listings/' + listing.id}>
@@ -30,7 +32,9 @@ export function ProductCard({ listing }: ProductCardProps) {
             src={imageUrl}
           />
         )}
-        <span className="product-card__status">{listing.status === 'active' ? 'Available' : listing.status}</span>
+        <span className={availabilityLabel?.startsWith('Unavailable') ? 'product-card__status product-card__status--unavailable' : 'product-card__status'}>
+          {availabilityLabel ?? (listing.status === 'active' ? 'Available' : listing.status)}
+        </span>
         {listing.category?.name ? <span className="product-card__category">{listing.category.name}</span> : null}
       </div>
       <div className="product-card__content">

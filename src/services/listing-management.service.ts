@@ -3,6 +3,7 @@ import type { Tables, TablesInsert, TablesUpdate } from '../types/database.types
 import type { CategoryRecord } from './categories.service'
 import { getListingImageUrls } from './storage.service'
 import type { ListingImageView, ListingView } from './listings.service'
+import { getListingAvailability } from './rental-requests.service'
 
 const bucketName = 'listing-images'
 const maxImageBytes = 5 * 1024 * 1024
@@ -61,6 +62,7 @@ function assembleListingViews(
   listings: Tables<'listings'>[],
   images: ListingImageView[],
   categories: CategoryRecord[],
+  availability: Awaited<ReturnType<typeof getListingAvailability>> = new Map(),
 ): ListingView[] {
   const categoryById = new Map(categories.map((category) => [category.id, category]))
   const imagesByListing = new Map<string, ListingImageView[]>()
@@ -73,6 +75,7 @@ function assembleListingViews(
     ...listing,
     category: categoryById.get(listing.category_id) ?? null,
     images: imagesByListing.get(listing.id) ?? [],
+    availability: availability.get(listing.id) ?? [],
   }))
 }
 
@@ -86,12 +89,13 @@ export async function getMyListings(): Promise<ListingView[]> {
     .order('created_at', { ascending: false })
   if (error) throw error
   const listingIds = data.map((listing) => listing.id)
-  const [imagesResult, categoriesResult] = await Promise.all([
+  const [imagesResult, categoriesResult, availability] = await Promise.all([
     fetchListingImages(listingIds),
     client.from('categories').select('*').order('name', { ascending: true }),
+    getListingAvailability(listingIds),
   ])
   if (categoriesResult.error) throw categoriesResult.error
-  return assembleListingViews(data, imagesResult, categoriesResult.data)
+  return assembleListingViews(data, imagesResult, categoriesResult.data, availability)
 }
 
 export async function getListingForOwner(listingId: string): Promise<ListingView | null> {
@@ -105,12 +109,13 @@ export async function getListingForOwner(listingId: string): Promise<ListingView
     .maybeSingle()
   if (error) throw error
   if (!listing) return null
-  const [imagesResult, categoriesResult] = await Promise.all([
+  const [imagesResult, categoriesResult, availability] = await Promise.all([
     fetchListingImages([listingId]),
     client.from('categories').select('*').order('name', { ascending: true }),
+    getListingAvailability([listingId]),
   ])
   if (categoriesResult.error) throw categoriesResult.error
-  return assembleListingViews([listing], imagesResult, categoriesResult.data)[0] ?? null
+  return assembleListingViews([listing], imagesResult, categoriesResult.data, availability)[0] ?? null
 }
 
 export async function getListingDetails(listingId: string): Promise<ListingWithOwner | null> {
@@ -123,14 +128,15 @@ export async function getListingDetails(listingId: string): Promise<ListingWithO
   if (error) throw error
   if (!listing) return null
 
-  const [images, categoryResult, ownerResult] = await Promise.all([
+  const [images, categoryResult, ownerResult, availability] = await Promise.all([
     fetchListingImages([listingId]),
     client.from('categories').select('*').eq('id', listing.category_id).maybeSingle(),
     client.from('profiles').select('id, display_name, avatar_path, bio, city, locality').eq('id', listing.owner_id).maybeSingle(),
+    getListingAvailability([listingId]),
   ])
   if (categoryResult.error) throw categoryResult.error
   if (ownerResult.error) throw ownerResult.error
-  const listingView = assembleListingViews([listing], images, categoryResult.data ? [categoryResult.data] : [])[0]
+  const listingView = assembleListingViews([listing], images, categoryResult.data ? [categoryResult.data] : [], availability)[0]
   return { ...listingView, owner: ownerResult.data }
 }
 
