@@ -6,7 +6,7 @@ import { Button } from '../components/ui/Button'
 import { StateMessage } from '../components/ui/StateMessage'
 import { useToast } from '../components/ui/ToastContext'
 import { getSupabaseClient } from '../lib/supabase/client'
-import { deleteAdminCategory, getAdminCategories, getAdminListings, saveAdminCategory, setAdminListingStatus, type AdminListing } from '../services/admin.service'
+import { deleteAdminCategory, deleteAdminListing, getAdminCategories, getAdminListings, saveAdminCategory, setAdminListingStatus, type AdminListing } from '../services/admin.service'
 import type { Tables } from '../types/database.types'
 
 type Category = Tables<'categories'>
@@ -66,6 +66,18 @@ export function AdminDashboardPage() {
       await refresh()
     } catch (cause) {
       notify(cause instanceof Error ? cause.message : 'The listing status could not be changed.')
+    } finally { setBusyId('') }
+  }
+
+  async function removeListing(listing: AdminListing) {
+    if (!window.confirm(`Permanently delete “${listing.title}” and its listing photos? This cannot be undone.`)) return
+    setBusyId(listing.id)
+    try {
+      await deleteAdminListing(listing.id)
+      notify('Listing and its photos deleted.', 'success')
+      await refresh()
+    } catch (cause) {
+      notify(cause instanceof Error ? cause.message : 'The listing could not be deleted.')
     } finally { setBusyId('') }
   }
 
@@ -154,7 +166,7 @@ export function AdminDashboardPage() {
                 <article className="admin-listing" key={listing.id}>
                   {listing.imageUrl ? <img alt="" className="admin-listing__image" loading="lazy" src={listing.imageUrl} /> : <div className="admin-listing__image admin-listing__image--empty">No image</div>}
                   <div className="admin-listing__details"><span className={'listing-status listing-status--' + listing.status}>{listing.status}</span><h3>{listing.title}</h3><p>{listing.category?.name ?? 'Category unavailable'} · {listing.locality}, {listing.city}</p><strong>₹{currency.format(listing.rent_per_day)} / day <small>· ₹{currency.format(listing.security_deposit)} deposit</small></strong></div>
-                  <div className="admin-listing__actions"><Link aria-label={'View ' + listing.title} className="admin-view-link" to={'/listings/' + listing.id}><ArrowUpRight aria-hidden="true" size={16} /> View</Link>{listing.status === 'active' || listing.status === 'paused' ? <Button disabled={busyId === listing.id} onClick={() => void changeStatus(listing)} variant={listing.status === 'active' ? 'secondary' : 'primary'}>{busyId === listing.id ? 'Saving…' : listing.status === 'active' ? 'Pause' : 'Reactivate'}</Button> : <span className="admin-draft-note">Drafts stay private</span>}</div>
+                  <div className="admin-listing__actions"><Link aria-label={'View ' + listing.title} className="admin-view-link" to={'/listings/' + listing.id}><ArrowUpRight aria-hidden="true" size={16} /> View</Link>{listing.status === 'active' || listing.status === 'paused' ? <Button disabled={busyId === listing.id} onClick={() => void changeStatus(listing)} variant={listing.status === 'active' ? 'secondary' : 'primary'}>{busyId === listing.id ? 'Saving…' : listing.status === 'active' ? 'Pause' : 'Reactivate'}</Button> : <span className="admin-draft-note">Drafts stay private</span>}<Button aria-label={'Delete ' + listing.title} disabled={busyId === listing.id} onClick={() => void removeListing(listing)} variant="quiet"><Trash2 aria-hidden="true" size={16} /><span className="admin-delete-label">Delete</span></Button></div>
                 </article>
               ))}
             </div>
@@ -171,7 +183,7 @@ export function AdminDashboardPage() {
           </form>
           <div className="admin-category-list">{categories.map((category) => <article key={category.id}><div><strong>{category.name}</strong><span>/{category.slug}</span>{category.description ? <p>{category.description}</p> : null}</div><div><Button onClick={() => beginEdit(category)} variant="secondary">Edit</Button><Button aria-label={'Delete ' + category.name} onClick={() => void removeCategory(category)} variant="quiet"><Trash2 aria-hidden="true" size={17} /></Button></div></article>)}</div>
         </section>
-        <p className="admin-privacy-note">Admin access manages public marketplace content. Member accounts, passwords, and private conversations remain protected by Supabase Auth and row-level security.</p>
+        <p className="admin-privacy-note">Admin access manages listings and categories. Member passwords and private conversations remain protected by Supabase Auth and row-level security.</p>
       </div>
     </main>
   )

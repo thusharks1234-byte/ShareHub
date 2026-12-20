@@ -62,6 +62,24 @@ export async function setAdminListingStatus(listingId: string, status: 'active' 
   if (error) throw error
 }
 
+export async function deleteAdminListing(listingId: string): Promise<void> {
+  const client = getSupabaseClient()
+  const { data: images, error: imagesError } = await client
+    .from('listing_images')
+    .select('storage_path')
+    .eq('listing_id', listingId)
+  if (imagesError) throw imagesError
+
+  const paths = images.map((image) => image.storage_path)
+  if (paths.length) {
+    const { error: storageError } = await client.storage.from('listing-images').remove(paths)
+    if (storageError) throw storageError
+  }
+
+  const { error } = await client.from('listings').delete().eq('id', listingId)
+  if (error) throw error
+}
+
 export async function getAdminCategories(): Promise<Tables<'categories'>[]> {
   const { data, error } = await getSupabaseClient().from('categories').select('*').order('name')
   if (error) throw error
