@@ -10,6 +10,8 @@ export type PublicProfile = Pick<Tables<'profiles'>, 'id' | 'display_name' | 'av
 export interface PublicOwnerProfile {
   profile: PublicProfile
   activeListings: ListingView[]
+  ratingAverage: number
+  ratingCount: number
 }
 
 export async function getPublicOwnerProfile(profileId: string): Promise<PublicOwnerProfile | null> {
@@ -29,7 +31,13 @@ export async function getPublicOwnerProfile(profileId: string): Promise<PublicOw
     .eq('status', 'active')
     .order('created_at', { ascending: false })
   if (listingsError) throw listingsError
-  if (!listings.length) return { profile, activeListings: [] }
+  const { data: ratings, error: ratingsError } = await client
+    .from('rental_reviews')
+    .select('rating')
+    .eq('reviewee_id', profile.id)
+  if (ratingsError) throw ratingsError
+  const ratingAverage = ratings.length ? ratings.reduce((total, review) => total + review.rating, 0) / ratings.length : 0
+  if (!listings.length) return { profile, activeListings: [], ratingAverage, ratingCount: ratings.length }
 
   const listingIds = listings.map((listing) => listing.id)
   const [imagesResult, categoriesResult, availability] = await Promise.all([
@@ -55,6 +63,8 @@ export async function getPublicOwnerProfile(profileId: string): Promise<PublicOw
   const categoriesById = new Map<string, CategoryRecord>(categoriesResult.data.map((category) => [category.id, category]))
   return {
     profile,
+    ratingAverage,
+    ratingCount: ratings.length,
     activeListings: listings.map((listing) => ({
       ...listing,
       category: categoriesById.get(listing.category_id) ?? null,

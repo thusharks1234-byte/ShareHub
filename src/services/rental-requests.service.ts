@@ -7,6 +7,7 @@ export type RentalRequestRecord = Omit<Tables<'rental_requests'>, 'return_on' | 
   total_rent: number
 }
 export type RentalRequestStatus = 'pending' | 'accepted' | 'declined' | 'cancelled'
+export type RentalReview = Tables<'rental_reviews'>
 
 export interface ListingAvailabilityRange {
   startOn: string
@@ -139,6 +140,38 @@ export async function cancelRentalRequest(requestId: string): Promise<void> {
   await requireAuthenticatedUser()
   const { error } = await getSupabaseClient().rpc('cancel_rental_request', { p_request_id: requestId })
   if (error) throw error
+}
+
+export async function getReviewsForRentalRequests(requestIds: string[]): Promise<RentalReview[]> {
+  if (!requestIds.length) return []
+  const { data, error } = await getSupabaseClient()
+    .from('rental_reviews')
+    .select('*')
+    .in('rental_request_id', requestIds)
+  if (error) throw error
+  return data
+}
+
+export async function submitRentalReview(requestId: string, rating: number): Promise<RentalReview> {
+  await requireAuthenticatedUser()
+  if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw new Error('Choose a rating from 1 to 5 stars.')
+  const { data, error } = await getSupabaseClient().rpc('submit_rental_review', {
+    p_request_id: requestId,
+    p_rating: rating,
+  })
+  if (error) throw error
+  return data
+}
+
+export async function getProfileRatingSummary(profileId: string): Promise<{ average: number; count: number }> {
+  const { data, error } = await getSupabaseClient()
+    .from('rental_reviews')
+    .select('rating')
+    .eq('reviewee_id', profileId)
+  if (error) throw error
+  if (!data.length) return { average: 0, count: 0 }
+  const average = data.reduce((sum, review) => sum + review.rating, 0) / data.length
+  return { average, count: data.length }
 }
 
 export function subscribeToConversationRentalRequests(

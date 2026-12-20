@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarDays, Check, Phone, Send, ChevronUp, Wifi, WifiOff, X } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Check, Phone, Send, ChevronUp, Wifi, WifiOff, X, Star } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
@@ -14,9 +14,13 @@ import {
   cancelRentalRequest,
   decideRentalRequest,
   formatRentalDate,
+  getReviewsForRentalRequests,
   getConversationRentalRequests,
+  localDateInputValue,
+  submitRentalReview,
   subscribeToConversationRentalRequests,
   type RentalRequestRecord,
+  type RentalReview,
 } from '../services/rental-requests.service'
 
 function upsertMessage(messages: MessageRecord[], incoming: MessageRecord) {
@@ -55,6 +59,10 @@ export function ConversationPage() {
   const [rentalRequestsFor, setRentalRequestsFor] = useState('')
   const [rentalRequestError, setRentalRequestError] = useState('')
   const [rentalRequestBusy, setRentalRequestBusy] = useState('')
+  const [rentalReviews, setRentalReviews] = useState<RentalReview[]>([])
+  const [ratingDrafts, setRatingDrafts] = useState<Record<string, number>>({})
+  const [ratingBusy, setRatingBusy] = useState('')
+  const [ratingError, setRatingError] = useState('')
   const [contactPhoneCheck, setContactPhoneCheck] = useState<{
     conversationId: string
     status: 'ready' | 'missing' | 'error'
@@ -86,6 +94,7 @@ export function ConversationPage() {
     try {
       const requests = await getConversationRentalRequests(conversationId)
       setRentalRequests(requests)
+      setRentalReviews(await getReviewsForRentalRequests(requests.map((request) => request.id)))
       setRentalRequestsFor(conversationId)
     } catch {
       setRentalRequestError('Rental requests could not be loaded. Refresh this conversation to try again.')
@@ -246,6 +255,19 @@ export function ConversationPage() {
     }
   }
 
+  async function handleRating(requestId: string) {
+    const rating = ratingDrafts[requestId]
+    if (!rating) { setRatingError('Choose a star rating first.'); return }
+    setRatingBusy(requestId)
+    setRatingError('')
+    try {
+      const review = await submitRentalReview(requestId, rating)
+      setRentalReviews((current) => [...current, review])
+    } catch (cause) {
+      setRatingError(cause instanceof Error ? cause.message : 'Your rating could not be saved. Try again.')
+    } finally { setRatingBusy('') }
+  }
+
   const renderedMessages = useMemo(() => messagesFor === conversationId ? messages : [], [conversationId, messages, messagesFor])
 
   return (
@@ -299,6 +321,19 @@ export function ConversationPage() {
                   <div className="rental-request-card__total"><span>₹{request.daily_rate.toLocaleString('en-IN')} × {request.duration_days} days</span><strong>₹{request.total_rent.toLocaleString('en-IN')}</strong></div>
                   <p className="rental-request-card__note">Estimated rental charge. The listed security deposit is separate; no payment is collected here.</p>
                   {request.status === 'accepted' ? <p className="rental-request-card__accepted" role="status">{owner ? 'You accepted this request.' : 'The owner accepted your request.'} Item unavailable until {formatRentalDate(request.return_on)}.</p> : null}
+                  {request.status === 'accepted' && request.return_on <= localDateInputValue() ? (() => {
+                    const ownReview = rentalReviews.find((review) => review.rental_request_id === request.id && review.reviewer_id === user?.id)
+                    const otherReview = rentalReviews.find((review) => review.rental_request_id === request.id && review.reviewer_id !== user?.id)
+                    return <div className="rental-review" aria-label="Post-rental rating">
+                      {ownReview ? <p className="rental-review__saved" role="status"><Star aria-hidden="true" fill="currentColor" size={15} />Your rating: {ownReview.rating} out of 5</p> : <>
+                        <strong>Rate your rental experience</strong>
+                        <div className="rental-review__stars" role="group" aria-label="Choose a rating from 1 to 5 stars">{[1, 2, 3, 4, 5].map((value) => <button aria-label={`${value} ${value === 1 ? 'star' : 'stars'}`} aria-pressed={ratingDrafts[request.id] === value} className={value <= (ratingDrafts[request.id] ?? 0) ? 'rental-review__star rental-review__star--selected' : 'rental-review__star'} key={value} onClick={() => setRatingDrafts((current) => ({ ...current, [request.id]: value }))} type="button"><Star aria-hidden="true" fill={value <= (ratingDrafts[request.id] ?? 0) ? 'currentColor' : 'none'} size={21} /></button>)}</div>
+                        <Button disabled={ratingBusy === request.id || !ratingDrafts[request.id]} onClick={() => void handleRating(request.id)}>{ratingBusy === request.id ? 'Saving rating…' : 'Submit rating'}</Button>
+                        {ratingError ? <p className="rental-review__error" role="alert">{ratingError}</p> : null}
+                      </>}
+                      {otherReview ? <p className="rental-review__other"><Star aria-hidden="true" fill="currentColor" size={14} />The other participant rated this rental {otherReview.rating} out of 5.</p> : <p className="rental-review__note">You and the other participant can each leave one rating after the return date.</p>}
+                    </div>
+                  })() : null}
                   {request.status === 'pending' && owner ? <div className="rental-request-card__actions"><Button disabled={busy} onClick={() => void handleRentalDecision(request.id, 'accepted')}><Check size={16} />{busy ? 'Saving…' : 'Accept request'}</Button><Button disabled={busy} onClick={() => void handleRentalDecision(request.id, 'declined')} variant="secondary"><X size={16} />Decline</Button></div> : null}
                   {request.status === 'pending' && !owner ? <div className="rental-request-card__actions"><span className="rental-request-card__waiting">Waiting for the owner’s response</span><Button disabled={busy} onClick={() => void handleRentalDecision(request.id, 'cancelled')} variant="secondary">{busy ? 'Cancelling…' : 'Cancel request'}</Button></div> : null}
                 </article>

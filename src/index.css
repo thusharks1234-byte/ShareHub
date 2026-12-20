@@ -1461,3 +1461,17 @@ body:has(.pwa-install-prompt) .guest-page .guest-hero { margin-top:112px; }
   .admin-rental-row__main { grid-column:1 / -1; }
   .admin-rental-row__dates strong { line-height:1.5; }
 }
+
+.profile-rating-summary { display:flex; align-items:center; gap:7px; margin:10px 0 0; color:#b77916; font-size:12px; }
+.profile-rating-summary strong { color:#18345b; }
+.profile-rating-summary span { color:#748396; }
+.profile-rating-summary--empty { color:#748396; }
+.listing-detail__owner-rating { display:inline-flex !important; align-items:center; gap:4px; margin-top:6px; color:#a56d13 !important; font-weight:800; }
+.rental-review { display:grid; gap:9px; margin-top:13px; padding:13px; border:1px solid #e6edf1; border-radius:13px; background:#fbfcfd; }
+.rental-review>strong { color:#18345b; font-size:12px; }
+.rental-review__stars { display:flex; gap:4px; }
+.rental-review__star { display:grid; min-width:40px; min-height:40px; place-items:center; border:1px solid transparent; border-radius:10px; background:transparent; color:#aebbc5; }
+.rental-review__star:hover,.rental-review__star--selected { color:#d59a26; background:#fff8e8; }
+.rental-review__saved,.rental-review__other { display:flex; align-items:center; gap:6px; margin:0; color:#97650e; font-size:12px; font-weight:750; }
+.rental-review__note,.rental-review__error { margin:0; color:#748396; font-size:11px; line-height:1.5; }
+.rental-review__error { color:#b42318; }

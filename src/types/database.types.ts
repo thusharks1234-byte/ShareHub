@@ -317,6 +317,16 @@ export type Database = {
           { foreignKeyName: "rental_requests_renter_id_fkey"; columns: ["renter_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
         ]
       }
+      rental_reviews: {
+        Row: { created_at: string; id: string; rating: number; rental_request_id: string; reviewee_id: string; reviewer_id: string }
+        Insert: { created_at?: string; id?: string; rating: number; rental_request_id: string; reviewee_id: string; reviewer_id: string }
+        Update: { created_at?: string; id?: string; rating?: number; rental_request_id?: string; reviewee_id?: string; reviewer_id?: string }
+        Relationships: [
+          { foreignKeyName: "rental_reviews_rental_request_id_fkey"; columns: ["rental_request_id"]; isOneToOne: false; referencedRelation: "rental_requests"; referencedColumns: ["id"] },
+          { foreignKeyName: "rental_reviews_reviewee_id_fkey"; columns: ["reviewee_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+          { foreignKeyName: "rental_reviews_reviewer_id_fkey"; columns: ["reviewer_id"]; isOneToOne: false; referencedRelation: "profiles"; referencedColumns: ["id"] },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -357,6 +367,10 @@ export type Database = {
       get_listing_availability: {
         Args: { p_listing_ids: string[] }
         Returns: { listing_id: string; return_on: string; start_on: string }[]
+      }
+      submit_rental_review: {
+        Args: { p_rating: number; p_request_id: string }
+        Returns: Tables<"rental_reviews">
       }
     }
     Enums: {

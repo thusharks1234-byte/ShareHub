@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, MapPin, Package } from 'lucide-react'
+import { ArrowLeft, MapPin, Package, Star } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { AccountHeader } from '../components/AccountHeader'
 import { ProfileAvatar } from '../components/ProfileAvatar'
@@ -35,6 +35,7 @@ export function PublicProfilePage() {
           <section aria-labelledby="public-profile-name" className="public-profile-card">
             <ProfileAvatar avatarPath={profile.avatar_path} name={profile.display_name} size="large" />
             <div className="public-profile-card__content"><p className="eyebrow">ShareHub owner</p><h1 id="public-profile-name">{profile.display_name?.trim() || 'ShareHub member'}</h1>
+              {result.data.ratingCount ? <p className="profile-rating-summary"><Star aria-hidden="true" fill="currentColor" size={16} /><strong>{result.data.ratingAverage.toFixed(1)} / 5</strong><span>from {result.data.ratingCount} completed-rental {result.data.ratingCount === 1 ? 'rating' : 'ratings'}</span></p> : <p className="profile-rating-summary profile-rating-summary--empty">No completed-rental ratings yet</p>}
               {[profile.locality, profile.city].some(Boolean) ? <p className="public-profile-card__location"><MapPin aria-hidden="true" size={15} />{[profile.locality, profile.city].filter(Boolean).join(', ')}</p> : null}
               {profile.bio?.trim() ? <p className="public-profile-card__bio">{profile.bio}</p> : <p className="public-profile-card__bio public-profile-card__bio--empty">This member hasn’t added a bio yet.</p>}
             </div>

@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarCheck2, ImageOff, MapPin, MessageCircle, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, CalendarCheck2, ImageOff, MapPin, MessageCircle, ShieldCheck, Star } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
@@ -7,7 +7,7 @@ import { Button } from '../components/ui/Button'
 import { StateMessage } from '../components/ui/StateMessage'
 import { getOrCreateConversation } from '../services/conversations.service'
 import { getListingDetails, type ListingWithOwner } from '../services/listing-management.service'
-import { getAvailabilityLabel } from '../services/rental-requests.service'
+import { getAvailabilityLabel, getProfileRatingSummary } from '../services/rental-requests.service'
 import { RentalRequestForm } from '../components/RentalRequestForm'
 
 const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 })
@@ -21,11 +21,18 @@ export function ListingDetailsPage() {
   const [contacting, setContacting] = useState(false)
   const [contactError, setContactError] = useState('')
   const [retry, setRetry] = useState(0)
+  const [ownerRating, setOwnerRating] = useState<{ average: number; count: number } | null>(null)
 
   useEffect(() => {
     let current = true
     getListingDetails(listingId)
-      .then((listing) => { if (current) { setResult({ error: false, listing, requestId: listingId }); setActiveImage(0) } })
+      .then((listing) => {
+        if (!current) return
+        setResult({ error: false, listing, requestId: listingId })
+        setActiveImage(0)
+        if (!listing) { setOwnerRating(null); return }
+        void getProfileRatingSummary(listing.owner_id).then((summary) => { if (current) setOwnerRating(summary) }).catch(() => { if (current) setOwnerRating(null) })
+      })
       .catch(() => { if (current) setResult({ error: true, listing: null, requestId: listingId }) })
     return () => { current = false }
   }, [listingId, retry])
@@ -97,7 +104,7 @@ export function ListingDetailsPage() {
               <section className="listing-detail__owner">
                 <Link aria-label={`View ${listing.owner?.display_name || 'owner'}'s public profile`} className="listing-detail__owner-profile" to={`/profiles/${listing.owner_id}`}>
                   <span className="listing-detail__owner-avatar" aria-hidden="true">{(listing.owner?.display_name || 'S').trim().slice(0, 1).toUpperCase()}</span>
-                  <div><small>Shared by</small><strong>{listing.owner?.display_name || 'ShareHub member'}</strong><span>{[listing.owner?.locality, listing.owner?.city].filter(Boolean).join(', ') || 'Local owner'}</span></div>
+                  <div><small>Shared by</small><strong>{listing.owner?.display_name || 'ShareHub member'}</strong><span>{[listing.owner?.locality, listing.owner?.city].filter(Boolean).join(', ') || 'Local owner'}</span>{ownerRating?.count ? <span className="listing-detail__owner-rating"><Star aria-hidden="true" fill="currentColor" size={14} /> {ownerRating.average.toFixed(1)} · {ownerRating.count} rental {ownerRating.count === 1 ? 'rating' : 'ratings'}</span> : null}</div>
                 </Link>
               </section>
               {contactError ? <p className="auth-alert auth-alert--error" role="alert">{contactError}</p> : null}
