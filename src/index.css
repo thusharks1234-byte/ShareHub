@@ -1475,3 +1475,19 @@ body:has(.pwa-install-prompt) .guest-page .guest-hero { margin-top:112px; }
 .rental-review__saved,.rental-review__other { display:flex; align-items:center; gap:6px; margin:0; color:#97650e; font-size:12px; font-weight:750; }
 .rental-review__note,.rental-review__error { margin:0; color:#748396; font-size:11px; line-height:1.5; }
 .rental-review__error { color:#b42318; }
+
+.account-header__nav-icon,.mobile-bottom-nav__icon { position:relative; display:inline-flex; align-items:center; justify-content:center; }
+.account-header__nav a.account-header__inbox-unread { color:#267a3d; }
+.inbox-unread-dot { position:absolute; top:-3px; right:-5px; width:9px; height:9px; border:2px solid #fff; border-radius:50%; background:#2f9b50; }
+.inbox-unread-count,.mobile-bottom-nav__badge { display:inline-grid; min-width:19px; height:19px; place-items:center; padding-inline:5px; border-radius:999px; background:#318443; color:#fff; font-size:10px; font-weight:850; line-height:1; }
+.mobile-bottom-nav__item--unread { color:#267a3d !important; }
+.mobile-bottom-nav__item--unread .mobile-bottom-nav__icon { color:#318443; }
+.conversation-row--unread { border-color:#d4e9d8; background:linear-gradient(100deg,#f3faf4,#fff 72%); }
+.conversation-row--unread .conversation-row__top h2,.conversation-row--unread .conversation-row__preview { color:#18345b; font-weight:800; }
+.messaging-heading__actions { display:flex; align-items:center; gap:9px; }
+.inbox-notification-ready { color:#318443; font-size:11px; font-weight:800; }
+.inbox-notification-error { margin:0 0 14px; color:#8a5b17; font-size:12px; }
+@media (max-width:767px) {
+  .messaging-heading { align-items:flex-start; flex-wrap:wrap; }
+  .messaging-heading__actions { width:100%; flex-wrap:wrap; }
+}

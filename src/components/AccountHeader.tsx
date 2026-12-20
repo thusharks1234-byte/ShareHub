@@ -2,12 +2,14 @@ import { ArrowRightFromLine, ChevronDown, Inbox, LayoutDashboard, Package, UserR
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import { useInboxNotifications } from '../auth/useInboxNotifications'
 import { ProfileAvatar } from './ProfileAvatar'
 import { getCurrentProfile } from '../services/profiles.service'
 import { useToast } from './ui/ToastContext'
 
 export function AccountHeader() {
   const { signOut, user } = useAuth()
+  const { unreadCount } = useInboxNotifications()
   const { notify } = useToast()
   const location = useLocation()
   const navigate = useNavigate()
@@ -47,7 +49,7 @@ export function AccountHeader() {
         <nav aria-label="Account navigation" className="account-header__nav">
           {user ? links.map(({ label, to, icon: Icon }) => {
             const active = location.pathname === to || (to !== '/dashboard' && location.pathname.startsWith(`${to}/`))
-            return <Link aria-current={active ? 'page' : undefined} className={active ? 'is-active' : undefined} key={to} to={to}><Icon aria-hidden="true" size={16} /><span>{label}</span></Link>
+            return <Link aria-label={label === 'Inbox' && unreadCount ? `Inbox, ${unreadCount} unread messages` : label} aria-current={active ? 'page' : undefined} className={`${active ? 'is-active ' : ''}${label === 'Inbox' && unreadCount ? 'account-header__inbox-unread' : ''}`} key={to} to={to}><span className="account-header__nav-icon"><Icon aria-hidden="true" size={16} />{label === 'Inbox' && unreadCount ? <i className="inbox-unread-dot" aria-hidden="true" /> : null}</span><span>{label}</span>{label === 'Inbox' && unreadCount ? <span className="inbox-unread-count">{unreadCount > 99 ? '99+' : unreadCount}</span> : null}</Link>
           }) : <><Link to="/login">Log in</Link><Link className="button" to="/register">Create account</Link></>}
         </nav>
         {user ? <div className="account-menu"><button aria-expanded={menuOpen} aria-haspopup="menu" className="account-menu__trigger" onClick={() => setMenuOpen((value) => !value)} type="button"><ProfileAvatar avatarPath={avatarPath} className="account-menu__avatar" name={displayName} size="small" /><span className="account-menu__name">{displayName}</span><ChevronDown aria-hidden="true" size={15} /></button>

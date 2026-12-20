@@ -22,7 +22,7 @@ export function ConversationList({ conversations, selectedId, userId }: { conver
           : 'No messages yet — say hello.'
         const avatarUrl = other?.avatar_path?.startsWith('https://') ? other.avatar_path : null
         return (
-          <Link aria-current={selectedId === conversation.id ? 'page' : undefined} className={`conversation-row conversation-row__link${selectedId === conversation.id ? ' is-selected' : ''}`} key={conversation.id} to={`/inbox/${conversation.id}`}>
+          <Link aria-label={`${title}, ${conversation.listing?.title ?? 'listing'}${conversation.unreadCount ? `, ${conversation.unreadCount} unread messages` : ''}`} aria-current={selectedId === conversation.id ? 'page' : undefined} className={`conversation-row conversation-row__link${selectedId === conversation.id ? ' is-selected' : ''}${conversation.unreadCount ? ' conversation-row--unread' : ''}`} key={conversation.id} to={`/inbox/${conversation.id}`}>
             <span className="conversation-row__person" aria-hidden="true">{avatarUrl ? <img alt="" src={avatarUrl} /> : initials(title)}</span>
             <div className="conversation-row__content">
               <div className="conversation-row__top"><h2>{title}</h2><time dateTime={conversation.last_message_at ?? conversation.created_at}>{formatTime(conversation.last_message_at ?? conversation.created_at)}</time></div>

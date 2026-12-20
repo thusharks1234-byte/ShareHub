@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthProvider'
+import { InboxNotificationsProvider } from './auth/InboxNotificationsProvider'
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { AdminRoute } from './auth/AdminRoute'
 import { MobileBottomNav } from './components/MobileBottomNav'
@@ -32,6 +33,7 @@ function App() {
     <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
+        <InboxNotificationsProvider>
           <Suspense fallback={<div className="route-loading"><StateMessage kind="loading" message="Preparing this ShareHub page." title="Loading ShareHub" /></div>}>
           <Routes>
             <Route element={<HomePage />} path="/" />
@@ -61,6 +63,7 @@ function App() {
           </Suspense>
           <MobileBottomNav />
           <PwaInstallPrompt />
+        </InboxNotificationsProvider>
         </AuthProvider>
       </ToastProvider>
     </BrowserRouter>
