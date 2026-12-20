@@ -37,6 +37,31 @@ test.describe('signed-out responsive experience', () => {
   }
 })
 
+test('long availability badges do not overlap category badges on responsive product cards', async ({ page }) => {
+  for (const width of [360, 390, 430, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/')
+    const boxes = await page.evaluate(() => {
+      const host = document.createElement('div')
+      host.style.cssText = 'position:fixed;left:12px;top:12px;width:min(170px,calc(100vw - 24px));z-index:9999'
+      host.innerHTML = '<a class="product-card" style="display:block;width:100%"><div class="product-card__media"><span class="product-card__status product-card__status--availability product-card__status--unavailable">Unavailable until 22 Dec 2026</span><span class="product-card__category">Electronics &amp; Gadgets</span></div></a>'
+      document.body.append(host)
+      const media = host.querySelector('.product-card__media')?.getBoundingClientRect()
+      const status = host.querySelector('.product-card__status')?.getBoundingClientRect()
+      const category = host.querySelector('.product-card__category')?.getBoundingClientRect()
+      host.remove()
+      if (!media || !status || !category) return null
+      return {
+        overlaps: status.left < category.right && status.right > category.left && status.top < category.bottom && status.bottom > category.top,
+        statusInMedia: status.left >= media.left && status.right <= media.right && status.top >= media.top && status.bottom <= media.bottom,
+      }
+    })
+    expect(boxes, 'availability and category labels should be measurable').not.toBeNull()
+    expect(boxes?.overlaps, 'availability must not cover the category label at ' + width + 'px').toBe(false)
+    expect(boxes?.statusInMedia, 'availability must remain inside the photo at ' + width + 'px').toBe(true)
+  }
+})
+
 test('mobile navigation and footer links have useful destinations', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')

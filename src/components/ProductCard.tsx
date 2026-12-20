@@ -32,7 +32,7 @@ export function ProductCard({ listing }: ProductCardProps) {
             src={imageUrl}
           />
         )}
-        <span className={availabilityLabel?.startsWith('Unavailable') ? 'product-card__status product-card__status--unavailable' : 'product-card__status'}>
+        <span className={'product-card__status' + (availabilityLabel ? ' product-card__status--availability' : '') + (availabilityLabel?.startsWith('Unavailable') ? ' product-card__status--unavailable' : '')}>
           {availabilityLabel ?? (listing.status === 'active' ? 'Available' : listing.status)}
         </span>
         {listing.category?.name ? <span className="product-card__category">{listing.category.name}</span> : null}
